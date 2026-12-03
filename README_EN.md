@@ -30,7 +30,7 @@ For an existing product, identify the states and actions to preserve. For explor
 
 This overview is in English. The skill and many of its detailed references are in Chinese.
 
-> **Sponsor:** [FastAI](https://www.fastaitoken.com/register?aff=BF9KNKFHX725&promo=WSSFK&utm=untemplated-ui) sponsors model access for this project. It offers an AI model gateway for models including DeepSeek, GLM, Kimi, GPT, and Claude, and advertises US$3 in trial credit on registration. Check the provider's website for current offers, model availability, and service terms. The author receives referral compensation when you register or purchase through this link, helping fund maintenance. Sponsorship does not influence the skill's behavior, analysis, or recommendations. [Sponsor details ↓](#sponsor)
+> **Sponsor:** [FastAI](https://www.fastaitoken.com/register?aff=BF9KNKFHX725&promo=WSSFK&utm=untemplated-ui) sponsors model access for this project. It offers an AI model gateway for models including DeepSeek, GLM, Kimi, GPT, and Claude, and advertises US$3 in trial credit on registration. The author receives referral compensation when you register or purchase through this link, helping fund maintenance. [Sponsor details ↓](#sponsor)
 
 ## Why use it?
 
@@ -196,9 +196,9 @@ Bundled StyleKit materials come from [AnxForever/stylekit](https://github.com/An
 
 <h3><img src="assets/readme/fastai-icon.png" alt="FastAI icon" width="28" height="28" align="middle"> FastAI · Model sponsor</h3>
 
-[FastAI](https://www.fastaitoken.com/register?aff=BF9KNKFHX725&promo=WSSFK&utm=untemplated-ui) provides an AI model gateway with models including DeepSeek, GLM, Kimi, GPT, and Claude, plus image and video generation. The provider describes its Chinese-model groups as self-hosted deployments and advertises US$3 in trial credit on registration. Consult FastAI for current plans, available models, offers, and service details.
+[FastAI](https://www.fastaitoken.com/register?aff=BF9KNKFHX725&promo=WSSFK&utm=untemplated-ui) provides an AI model gateway with models including DeepSeek, GLM, Kimi, GPT, and Claude, plus image and video generation. The provider describes its Chinese-model groups as self-hosted deployments and advertises US$3 in trial credit on registration.
 
-The author receives referral compensation when you register or purchase through the links above. This supports project maintenance. Sponsorship does not influence skill behavior, analysis, or recommendations.
+The author receives referral compensation when you register or purchase through the links above. This supports project maintenance.
 
 <p align="center">
   <a href="https://www.fastaitoken.com/register?aff=BF9KNKFHX725&amp;promo=WSSFK&amp;utm=untemplated-ui">
@@ -210,7 +210,7 @@ The author receives referral compensation when you register or purchase through 
 
 ## Support this project
 
-If this skill saves you time designing or refining interfaces, you can support the author through WeChat. Contributions are voluntary and do not purchase services, feature priority, or custom development commitments.
+If this skill saves you time designing or refining interfaces, you can support the author through WeChat.
 
 <p align="center">
   <img src="assets/readme/wechat-sponsor-qr.png" alt="Author's WeChat support QR code" width="320">

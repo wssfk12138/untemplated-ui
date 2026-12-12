@@ -26,12 +26,16 @@ class StylesAndText(HTMLParser):
         self.in_style = False
         self.in_script = False
         self.in_heading = 0
+        self.in_svg = 0
+        self.in_code = 0
+        self.html_lang = ""
         self.has_hidden_attr = False
         self.chunks = []
         self.style_blocks = []
         self.inline_styles = []
         self._dark_stack = []
         self.text_chunks = []
+        self.prose_chunks = []
         self.heading_chunks = []
 
     def handle_starttag(self, tag, attrs):
@@ -40,13 +44,19 @@ class StylesAndText(HTMLParser):
             self.in_style = True
         elif t == "script":
             self.in_script = True
+        elif t == "svg":
+            self.in_svg += 1
+        elif t in {"code", "pre", "kbd", "samp"}:
+            self.in_code += 1
         elif t in {"title", "h1", "h2", "h3"}:
             self.in_heading += 1
         tag_dark = False
         inline_val = None
         for name, value in attrs:
             n = name.lower()
-            if n == "hidden":
+            if t == "html" and n == "lang" and value:
+                self.html_lang = value.strip().lower()
+            elif n == "hidden":
                 self.has_hidden_attr = True
             elif n == "style" and value:
                 inline_val = value
@@ -67,6 +77,10 @@ class StylesAndText(HTMLParser):
             self.in_style = False
         elif t == "script":
             self.in_script = False
+        elif t == "svg" and self.in_svg > 0:
+            self.in_svg -= 1
+        elif t in {"code", "pre", "kbd", "samp"} and self.in_code > 0:
+            self.in_code -= 1
         elif t in {"title", "h1", "h2", "h3"} and self.in_heading > 0:
             self.in_heading -= 1
         if t not in self._VOID_TAGS and self._dark_stack:
@@ -79,6 +93,8 @@ class StylesAndText(HTMLParser):
         elif not self.in_script and data.strip():
             s = data.strip()
             self.text_chunks.append(s)
+            if self.in_svg == 0 and self.in_code == 0:
+                self.prose_chunks.append(s)
             if self.in_heading > 0:
                 self.heading_chunks.append(s)
 
@@ -86,10 +102,40 @@ class StylesAndText(HTMLParser):
 def _extract_px_values(values):
     px_list = []
     for val in values:
-        for num, unit in re.findall(r"(\d+(?:\.\d+)?)\s*(px|rem)\b", val.lower()):
+        for num, unit in re.findall(r"(?<![\w.])(\d+(?:\.\d+)?|\.\d+)\s*(px|rem)\b", val.lower()):
             f = float(num)
             px_list.append(f * 16.0 if unit == "rem" else f)
     return sorted(set(round(v, 2) for v in px_list if v > 0))
+
+
+def _collapse_clamp_tokens(val):
+    """Collapse each CSS clamp(...) expression to its single target/max px or rem bound."""
+    out = []
+    i = 0
+    low = val.lower()
+    n = len(val)
+    while i < n:
+        if low.startswith("clamp(", i) and (i == 0 or not (low[i - 1].isalnum() or low[i - 1] in "_-")):
+            depth = 1
+            j = i + 6
+            while j < n and depth > 0:
+                if val[j] == "(":
+                    depth += 1
+                elif val[j] == ")":
+                    depth -= 1
+                j += 1
+            inner = val[i + 6 : j - 1 if depth == 0 else j]
+            matches = re.findall(r"(?<![\w.])(?:\d+(?:\.\d+)?|\.\d+)\s*(?:px|rem)\b", inner, re.I)
+            out.append(matches[-1] if matches else val[i:j])
+            i = j
+        else:
+            out.append(val[i])
+            i += 1
+    return "".join(out)
+
+
+def _extract_type_tier_px(values):
+    return _extract_px_values([_collapse_clamp_tokens(v) for v in values])
 
 
 def _is_dark_selector(header):
@@ -197,16 +243,29 @@ def _dark_shadow_alphas(shadow_val):
     return alphas
 
 
-def _has_global_hidden_guard(rule_blocks):
+def _hidden_guard_scope(rule_blocks):
+    """Return 'global', 'scoped', or None for [hidden] { display: none !important; } guards."""
     global_targets = {"[hidden]", "*[hidden]", ":where([hidden])", ":is([hidden])"}
+    scoped_found = False
     for header, body, _ in rule_blocks:
         if not header:
             continue
-        selectors = [re.sub(r"\s+", "", s.lower()) for s in header.split(",") if s.strip()]
-        if any(sel in global_targets for sel in selectors):
-            if re.search(r"\bdisplay\s*:\s*none\s*!important\b", body, re.I):
-                return True
-    return False
+        if not re.search(r"\bdisplay\s*:\s*none\s*!important\b", body, re.I):
+            continue
+        for raw_sel in header.split(","):
+            sel = raw_sel.strip().lower()
+            if not sel:
+                continue
+            compact = re.sub(r"\s+", "", sel)
+            if compact in global_targets:
+                return "global"
+            if re.search(r"(?:[\s>+~])(?:\*)?\[hidden\]$", sel):
+                scoped_found = True
+    return "scoped" if scoped_found else None
+
+
+def _has_global_hidden_guard(rule_blocks):
+    return _hidden_guard_scope(rule_blocks) == "global"
 
 
 def audit_aesthetics(
@@ -219,6 +278,8 @@ def audit_aesthetics(
     inline_styles=None,
     heading_text="",
     oversized_data_uris=None,
+    prose_chunks=None,
+    html_lang="",
 ):
     findings = []
     passed = []
@@ -337,7 +398,7 @@ def audit_aesthetics(
             "message": f"Sub-minimum font-size declaration(s) <11px detected ({sub_min_px}px). Lock `:root` font-size tokens with minimum `--fs-xs >= 12px`.",
             "samples": sub_min_px[:5],
         })
-    font_sizes_px = _extract_px_values(
+    font_sizes_px = _extract_type_tier_px(
         properties.get("font-size", [])
         + [
             v
@@ -360,7 +421,7 @@ def audit_aesthetics(
             findings.append({
                 "rule": "visual-entropy-type-sizes",
                 "tier": "Finish",
-                "message": f"{len(font_sizes_px)} distinct font sizes declared ({font_sizes_px}). Consolidate into 3-4 purposeful typographic tiers to reduce visual entropy.",
+                "message": f"{len(font_sizes_px)} distinct font sizes declared ({font_sizes_px}). Consolidate into 4-5 purposeful typographic tiers (each fluid clamp() token counts as 1 tier) to reduce visual entropy.",
             })
 
     # 6. Tabular numerals for dynamic numbers / metrics
@@ -416,16 +477,16 @@ def audit_aesthetics(
             "tier": "Floor",
             "message": "`100vh` declared without `100dvh`/`100svh`. On mobile browsers and WebViews, dynamic toolbars or keyboards can clip bottom actions.",
         })
-    if (
-        has_hidden_attr
-        and re.search(r"\bdisplay\s*:\s*(?:inline-)?(?:flex|grid)\b", css, re.I)
-        and not _has_global_hidden_guard(rule_blocks)
-    ):
-        findings.append({
-            "rule": "hidden-display-override",
-            "tier": "Floor",
-            "message": "HTML `hidden` attribute used alongside `display: flex/grid` without `[hidden] { display: none !important; }`. Author `display` declarations override UA `[hidden]` and expose hidden panels.",
-        })
+    if has_hidden_attr and re.search(r"\bdisplay\s*:\s*(?:inline-)?(?:flex|grid)\b", css, re.I):
+        hidden_guard = _hidden_guard_scope(rule_blocks)
+        if hidden_guard is None:
+            findings.append({
+                "rule": "hidden-display-override",
+                "tier": "Floor",
+                "message": "HTML `hidden` attribute used alongside `display: flex/grid` without `[hidden] { display: none !important; }`. Author `display` declarations override UA `[hidden]` and expose hidden panels.",
+            })
+        elif hidden_guard == "scoped":
+            passed.append("hidden-display-override: scoped `[hidden] { display: none !important; }` guard detected (verify out-of-scope panels in browser if applicable)")
     if oversized_data_uris:
         findings.append({
             "rule": "oversized-inline-data-uri",
@@ -448,6 +509,49 @@ def audit_aesthetics(
                 "message": f"Inline highlight/mark rule `{sel.strip()}` declares border/radius/padding without `box-decoration-break: clone`. Add `box-decoration-break: clone` so wrapped annotations render complete borders on every line.",
             })
             break
+
+    # 8. High-confidence decorative eyebrow/kicker classes & fake archive/figure numbers
+    chrome_samples = []
+    for header, body, _ in rule_blocks:
+        if not header:
+            continue
+        has_upper = bool(re.search(r"text-transform\s*:\s*uppercase\b", body, re.I))
+        for cls in re.findall(r"\.([a-zA-Z_][\w-]*)", header):
+            low_cls = cls.lower()
+            if low_cls.startswith("no-"):
+                continue
+            if re.fullmatch(r"(?:[a-z0-9_-]+-)?(?:eyebrow|kicker)(?:-[a-z0-9_-]+)?", low_cls):
+                chrome_samples.append(f".{cls}")
+            elif has_upper and re.fullmatch(r"(?:[a-z0-9_-]+-)?overline(?:-[a-z0-9_-]+)?", low_cls):
+                chrome_samples.append(f".{cls}")
+    is_zh_context = (html_lang or "").startswith("zh") or bool(re.search(r"[\u4e00-\u9fff]", visible_text or ""))
+    tech_whitelist = {
+        "HTML", "CSS", "JSON", "YAML", "HTTP", "HTTPS", "REST", "CORS", "UTF", "WCAG", "ARIA",
+        "RGBA", "HSLA", "OKLCH", "SFTP", "SMTP", "IMAP", "POP", "DNS", "TCP", "UDP", "TLS",
+        "SSL", "SSH", "SQL", "UUID", "GUID", "SIMD", "WASM", "WEBGL", "WEBRTC", "NVME", "SATA",
+        "HDMI", "TYPE", "WIFI", "WLAN", "BLE", "NFC", "GPS", "GNSS", "OLED", "AMOLED", "IPS",
+        "HDR", "SDR", "SRGB", "CMYK", "FLAC", "ALAC", "MIDI", "BPM", "SPO", "SQM", "FWHM",
+        "HFR", "RA", "DEC", "ALT", "UTC", "GMT", "PST", "EST", "CST", "JST", "CNY", "RMB",
+        "USD", "EUR", "GBP", "JPY", "HKD", "SOLO",
+    }
+    for chunk in (prose_chunks or []):
+        ts = chunk.strip()
+        if not ts:
+            continue
+        if re.search(r"\bFIG\.?\s*0?\d+\b|\bPLATE\s+0*\d+\b|\bFIELD\s+(?:NOTES|GUIDE|ARCHIVE|PLATE|SERIES)\b|\bVOL\.?\s*0?\d+\b", ts) or re.fullmatch(r"(?:0[1-9])\s*(?:\||/)\s*[A-Z]{3,}(?:\s+[A-Z]{2,})*", ts):
+            chrome_samples.append(ts[:42])
+        elif is_zh_context and 4 <= len(ts) <= 45 and re.fullmatch(r"[A-Z]{3,}(?:[\s·|—/&+-]+[A-Z]{3,})+(?:[\s·|—/&+-]+\d{2,4})?", ts):
+            words = re.findall(r"[A-Z]+", ts)
+            if any(len(w) >= 4 for w in words) and not all(w in tech_whitelist for w in words):
+                chrome_samples.append(ts[:42])
+    if chrome_samples:
+        unique_chrome = list(dict.fromkeys(chrome_samples))
+        findings.append({
+            "rule": "decorative-chrome-noise",
+            "tier": "Finish",
+            "message": "Heuristic decorative eyebrow/kicker class or fake figure/English uppercase label detected. In Chinese UI, open sections directly with headings and reserve badges for live status/counts or domain abbreviations.",
+            "samples": unique_chrome[:5],
+        })
 
     return {
         "heuristicOnly": True,
@@ -524,6 +628,8 @@ def inspect_source(html="", checks=None, check_aesthetics=False, extra_css="", c
             inline_styles=parser.inline_styles,
             heading_text=heading_text,
             oversized_data_uris=oversized_data_uris,
+            prose_chunks=parser.prose_chunks,
+            html_lang=parser.html_lang,
         )
     return result
 

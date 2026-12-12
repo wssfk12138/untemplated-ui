@@ -48,7 +48,7 @@ A settings redesign still needs separate actions for checking and installing an 
 
 ### Install as a skill
 
-Download and extract the repository ZIP. Copy the entire `untemplated-ui` folder containing `SKILL.md` into your agent’s skills directory, keeping `references/`, `assets/`, and `scripts/` in place.
+Download the skill ZIP from the [latest release](https://github.com/wssfk12138/untemplated-ui/releases/latest) and extract it. Copy the entire `untemplated-ui` folder containing `SKILL.md` into your agent’s skills directory, keeping `references/`, `assets/`, and `scripts/` in place.
 
 | Host | Install location |
 | --- | --- |
@@ -188,7 +188,7 @@ Thanks to [AnxForever/stylekit](https://github.com/AnxForever/stylekit) for the 
 
 ## License
 
-Bundled StyleKit materials come from [AnxForever/stylekit](https://github.com/AnxForever/stylekit) and are distributed under the MIT License, Copyright (c) 2026 AnxForever. Include the [StyleKit notice](untemplated-ui/references/stylekit/NOTICE.md) when redistributing them. Untemplated UI is available under the [MIT License](LICENSE). Third-party names and logos belong to their respective owners.
+Bundled StyleKit materials come from [AnxForever/stylekit](https://github.com/AnxForever/stylekit) and are distributed under the MIT License, Copyright (c) 2026 AnxForever. Include the [StyleKit notice](untemplated-ui/references/stylekit/NOTICE.md) when redistributing them. Untemplated UI is available under the [MIT License](LICENSE). The [Liquid Glass notices](untemplated-ui/assets/liquid-glass-notices.txt) cover the bundled components, runtime dependencies and fonts. Third-party names and logos belong to their respective owners.
 
 <a id="sponsor"></a>
 

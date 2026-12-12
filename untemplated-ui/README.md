@@ -5,14 +5,14 @@
 ## 核心特性
 
 1. **双轨制执行分流 + 反定式破局协议（Dual-Track & Anti-Collapse）**
-   - **Track A（存量 UI 精修轨 — Polish & Quieten）**：针对已有项目的设置面板、悬浮监控卡、刷题工作台等进行微创美学提质——保留既有 DOM 骨架、组件契约、独立动作与原版高辨识度数据编码，通过三层柔和表面、圆角同心、间距梯度、字阶反差与 `tabular-nums` 消除粗糙感。
-   - **Track B（新界面与正交多方案创作轨 — De-Cliché & Craft）**：编码前执行首念俗套显式废除、实读严选风格规格、选定去卡片化领域器物载体、锁死 `:root` 字阶变量（`>=12px`）并融入领域任务加速器；同题多方案强制在**空间拓扑、核心载体、跨审美家族色板**三轴正交发散，告别同骨架换色。
-2. **148 款风格四级品味筛选 + 自研高阶器物素材库**
-   - `references/stylekit/preferences/curated-taste-matrix.md` 将 148 款风格筛分为 Tier S（36 款，6 大生产力审美家族）、Tier A（31 款叙事策展）、Tier B（23 款受控触感）与 Tier X（58 款游戏/故障默认隔离池）。
-   - `references/craft-library/` 提供八大领域去卡片化器物结构骨架、12 套全量通过 WCAG 2.2 AA 实测的非俗套领域色板、6 套锁死字阶排印系统与 20 款主动提效任务加速器配方。
+   - **Track A（存量 UI 优化轨 — 小幅精修 / 保功能焕新）**：针对已有项目的设置面板、悬浮监控卡、刷题工作台等，在需求模糊时先以简约 3 档说明确认改造力度——**小幅精修**保留既有 DOM 骨架与配色做微创提质；**保功能焕新** 100% 锁死原有功能、独立动作、字段与高辨识度数据编码，但放开布局重组、控件升级与风格/器物焕新；推翻结构与风格则转入 Track B 重新设计。
+   - **Track B** 从业务对象和使用目标构思画面。完整方案分别验证使用取舍、单套质量与切换连续性。仅要求配色或材质时固定其他维度。
+2. **6 维组合式设计语言（Craft Library）+ 148 款 StyleKit 拆件词典**
+   - `references/craft-library/` 以“有限原子语素 + 4 条搭配语法 → 无穷高品味组合”组织 **8 份高密度文件**：组合语法总控、**Apple HIG 应用宏观布局拓扑与 IA 去重（`app-layout-and-ia-archetypes.md`，含 `A1–A5` macOS/iOS/Liquid Glass 异构骨架与 IA 去重四红线）**、反定式正交矩阵、8 大去卡片化器物、12 套实测色板与 3 套深浅成对玻璃四槽色板（含着色主按钮）及 6 套锁死字阶、7 类表面材质（`M1–M7`）、3 款复合控件原子与 `.filter-chip` 静态边界芯片及 28 个统一离线 SVG 图标与 L1–L4 图标/手势降噪原子库、**15 套物理动效与触屏手势配方库（含液态玻璃黏滞流体与 `Fluid`/`Quick` 双节奏物理、CSS `linear()` 弹簧、跟手切卡状态机、等高 `1em` 音频声波、原位三态异步按钮与轨道滑动确认）**，以及 20 款领域任务加速器。
+   - `references/stylekit/preferences/curated-taste-matrix.md` 将 148 款上游 StyleKit 筛分为 Tier S（36 款，6 大生产力审美家族）、Tier A（31 款）、Tier B（23 款）与 Tier X（58 款默认隔离池），作为按维拆件参考词典而非整套模板。
 3. **8 条量化微质感转换律 + 本地 HTTP 真图门禁 + 双检查脚本**
    - 将抽象的“美观与内行感”转化为可检验的 CSS 与几何关系，并规定 `file://` 受阻时的零安装本地 HTTP 真实视口取证门禁（严禁 `jsdom` 或假 DOM 盲测）。
-   - `scripts/score-style-source.py` 支持 `--html` / `--css` 与 `--check-aesthetics` 静态审计（含 `--fs-*` 字阶统计、`<11px` 过小字号声明、`oversized-inline-data-uri` 超大内联媒体告警、未点名二代撞名套路提示、`transition: all`、`100vh` 风险、`hidden-display-override`、`box-decoration-break: clone` 断框提示、暗色阴影分级与倒计时/比分 `tabular-nums`）；`scripts/inspect-style-roles.js` 支持 `inspectAestheticCraft()` 浏览器端 15 类几何与微质感检测（含圆角同心、按钮组对齐、等宽数字、`<11px` 小字、`<label>` 扩充热区、溢出裁切与 `.sr-only` 豁免、同容器重名动作、工具栏折行、`[hidden]` 失效覆盖、流内隐态占高、浮层边缘裁切、侧栏夹心挤压坍塌 `collapsedSubpanelIssues` 及触控横向白滚动槽 `exposedTouchScrollbarIssues`）。
+   - `scripts/score-style-source.py` 支持 `--html`、`--css` 和 `--check-aesthetics`。浏览器端 `inspectAestheticCraft()` 另查实际几何、文字重叠、实色对比度、省略内容和中心命中。详见[检查范围与限制](references/style-evaluation.md#文字遮挡与状态复查)。
 
 ## 人体工学与设计参数补充
 
@@ -23,18 +23,19 @@
 
 ## 使用入口与目录
 
-将整个目录作为一个 skill 保存到支持该格式的工具中，保留内部相对路径。模型从 [SKILL.md](SKILL.md) 开始，先执行双轨分流、防错与反平庸约束及 [默认偏好与四象限路由](preferences/user-defaults.md)，再按任务读取相关专题。
+从 [SKILL.md](SKILL.md) 确定范围和验证目标，按需定位相应专题。
 
 - `SKILL.md`：双轨执行分流、前置防错与反平庸约束、按需专题路由与轻量化执行门禁。
-- `preferences/user-defaults.md`：“简约、实用、柔和”基调与四象限场景美学路由（含双栏对照工作台与创作主题边界）。
-- `references/design-standards.md`：Apple HIG 优先原则与 **8 条量化微质感转换律（Aesthetic Craft Tokens）**。
-- `references/new-ui-design.md`：Track A（存量精修）与 Track B（破定式创作 + 多方案正交发散 + 本地 HTTP 真图门禁）工作流。
-- `references/craft-library/`：自研高阶品味与去卡片化器物素材库，入口见 [README.md](references/craft-library/README.md)（含反定式矩阵、8 大领域器物骨架、12 套非俗套色板、6 套锁死字阶与 20 款任务加速器）。
+- [场景偏好](preferences/user-defaults.md) 包括工具、展示、文化内容与个性化方向。
+- `references/design-standards.md`：Apple HIG（macOS / iOS / Liquid Glass）优先原则与 **8 条量化微质感转换律（Aesthetic Craft Tokens）**。
+- [Liquid Glass UI 逐组件对照](references/liquid-glass-ui-samples.md)：21 个 OneMoreThink 官方演示的单文件预览、固定版本源码包与关键手势。
+- [新界面与存量改造](references/new-ui-design.md) 讲解业务对象、构图、跨端适配与成品精修。
+- `references/craft-library/`：6 维组合式设计语言与原子素材库（8 份文件），入口见 [README.md](references/craft-library/README.md)（含 4 条搭配语法、`A1–A5` Apple HIG 应用宏观布局拓扑与 IA 去重四红线、反定式矩阵、8 类器物、12 套色板/6 套字阶、7 类表面材质、3 款复合控件原子与 `.filter-chip` 及 28 个极简图标与 L1–L4 降噪原子、15 套物理动效与跟手手势配方含液态玻璃黏滞流体与 `Fluid`/`Quick` 双节奏物理、20 款任务加速器）。
 - `references/style-evaluation.md`：四层取证体系、三级美学门禁（Floor / Reflex / Finish）与检查脚本说明。
 - `references/space-and-layout.md`、`references/components-and-states.md`、`references/overflow-and-regression.md`、`references/accessibility.md`、`references/preview-and-verification.md`、`references/interaction-assertions.md`、`references/cross-platform-parity.md`、`references/reference-and-material.md`：空间诊断、组件状态、无障碍、跨端对照与预览验证专题。
-- `references/casebook.md` 与 `references/cases/`：C01–C25 独立匿名化排障案例，按症状按需读取。
+- `references/casebook.md` 与 `references/cases/`：C01–C26 独立匿名化排障案例，按症状按需读取。
 - `scripts/score-style-source.py` 与 `scripts/inspect-style-roles.js`：源码静态美学初筛（HTML/CSS）与浏览器渲染样式/微质感几何检查助手。
-- `assets/review-template.md`：置顶 5 行轻量化微计划与完整多轮审查模板。
+- `assets/review-template.md` 提供可选简记与多轮审查模板。
 - `references/stylekit/`：内置 148 条风格素材库，入口见 [guide.md](references/stylekit/guide.md)，四级品味筛选见 [curated-taste-matrix.md](references/stylekit/preferences/curated-taste-matrix.md)，选型默认见 [selection-defaults.md](references/stylekit/preferences/selection-defaults.md)，来源与许可见 [NOTICE.md](references/stylekit/NOTICE.md)。
 - `agents/openai.yaml`：skill 展示元数据。
 
@@ -42,4 +43,4 @@
 
 案例正文自包含，不依赖私人对话地址或个人设备文件。历史经验摘要与独立复现实验须明确区分；原始记录未随包提供时，不声称读者可直接复验历史结论。新增或更新案例请遵循 [案例维护约定](references/casebook.md#新增与更新案例)。
 
-发布前检查新增文件的隐私、素材分享权限和相对链接。Untemplated UI 本体采用 [MIT 许可证](LICENSE)。`references/stylekit/` 内的 StyleKit 素材按 MIT 许可（Copyright (c) 2026 AnxForever）分发，转载时须保留其归属声明。
+发布前检查新增文件的隐私、素材分享权限和相对链接。Untemplated UI 本体采用 [MIT 许可证](LICENSE)。`references/stylekit/` 内的 StyleKit 素材按 MIT 许可（Copyright (c) 2026 AnxForever）分发，转载时须保留其归属声明。Liquid Glass UI 示例所带源码、运行依赖和字体的许可见 [随附声明](assets/liquid-glass-notices.txt)。

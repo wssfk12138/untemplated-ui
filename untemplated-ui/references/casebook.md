@@ -34,6 +34,7 @@
 - [C23：“举一反三”越界重绘未报障页、流内隐态占位与内层横滑死区](cases/c23-overreach-redesign-and-sticky-ghost-space.md)
 - [C24：插件浮窗全屏留白、边缘气泡裁切、[hidden] 失效与重绘叠字](cases/c24-floating-plugin-void-clipping-and-hidden-override.md)
 - [C25：多方案滑向“夜航/拾X”固定模板、侧栏三段挤压坍塌与 file:// 受阻盲交卷](cases/c25-template-collapse-and-blind-delivery.md)
+- [C26：已有源码仓却手撸山寨假预览、构图大空洞与播放态图标突变](cases/c26-mock-preview-drift-and-motion-jump.md)
 
 ## 新增与更新案例
 

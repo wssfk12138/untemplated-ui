@@ -2,7 +2,9 @@
 
 本文件提供可直接拷入 `:root` 的 **12 套高阶领域色板（`P01–P12`）** 与 **6 套锁死字号变量的排印系统（`T01–T06`）**。
 - **全量实测合规**：12 套色板的正文色（`>=12.8:1`）、次级辅助灰（`>=5.7:1`）、表面强调文字（`>=4.5:1`）及主按钮白/深字（`>=5.0:1`）均已通过 WCAG 2.2 AA 相对亮度公式实测。
-- **彻底告别定式**：用来替代大模型千篇一律的“暖米底+鼠尾草森绿”与“夜航深蓝+青绿发光”；做三方案对比时，直接选用三套不同色相极性的色板搭配不同器物骨架。
+先看内容的明暗分布、大面积底色和视觉焦点。品牌与关键动作可共享强调色，警告与异常须有额外形状或文字线索。按实际面积调饱和度，分别验证浅色和深色。显式切换主题时检查内层旧变量、禁用态、选中态、浮层与输入文字的最终计算颜色。
+
+中文标题按语义组断行，给计量单位、符号与数字留出共同空间。混排时检查基线、字面大小、标点和离线回退。先测试最长标签与变化中的数字，再调字号。只比较布局时保留色板，多套完整设计见[选择范围](anti-collapse-and-divergence.md#先确定用户要比较什么)。
 
 ---
 
@@ -52,11 +54,75 @@
 [hidden] { display: none !important; }
 ```
 
+### 深浅成对玻璃专属四槽色板与着色主按钮（G01–G03，WCAG 2.2 AA 实测）
+
+以下四组色槽用于检查深浅主题和玻璃层次。已有品牌和组件变量优先沿用，按实际合成效果调整。
+
+1. **安静实色面板槽（`--bg-canvas` / `--bg-surface` / `--bg-subtle`）**：侧栏、参数面板、长表单与密集表格一律使用柔和低眩光实色底板（避开大面积 `#ffffff` 裸白与玻璃包大容器）。
+2. **职责分档玻璃底槽**：交互胶囊与悬浮控制岛使用轻模糊高增艳 `--glass-control-bg`（配 `blur(4px–6px) saturate(150%)` 或 SVG 边缘折射）；承载文字选项的菜单、弹层与对话框使用高覆盖稳读 `--glass-overlay-bg`（配 `blur(14px–16px) saturate(150%)`，防止底层表格文字透出打架）。
+3. **深浅分治光学描边与内高光槽**：纯 CSS 浅色玻璃**严禁零边框白底融白底**，必须配 `1px` 极细暗边 `rgba(15, 23, 42, 0.10)` + 顶边白内高光 + 柔和弥散底影；深色玻璃配 `rgba(255, 255, 255, 0.16)` 细亮边与克制顶高光。
+4. **平底着色玻璃主按钮槽（Tinted Glass CTA）**：平坦底板上透明玻璃会退化为死灰药丸，核心主按钮改用 `--glass-accent-bg`（高饱和半透色 + 顶面亮反射 + 底缘微暗斜面 + `#FFFFFF` 白字，合成对比度 `>=5.6:1`）；**深色玻璃界面严禁贴 `#aff4e4` 等高明度荧光粉彩实色块配深字**。
+
+| 编号与成对名称 | 适用场景 | 三层底板 (`canvas` / `surface` / `subtle`) | 文字阶梯 (`ink` / `muted`) | 控件玻璃 / 浮层玻璃 (`control` / `overlay`) | 着色玻璃主按钮 (`--glass-accent-bg` + 白字) | 实测最低对比度 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`G01-Light` 冰川银与深海蓝** | 跨端工具、桌面探针、控制舱（浅色） | `#F2F4F7` / `#FFFFFF` / `#E6ECF2` | `#111827` / `#475569` | `rgb(255 255 255 / 74%)` / `rgb(250 252 255 / 88%)` | `rgb(11 88 166 / 90%)` + `#FFFFFF` | 正文 `16.1:1` · 次级 `6.88:1` · 主按钮 `5.66:1` |
+| **`G01-Dark` 玄武黑与冰海蓝** | 跨端工具、桌面探针、控制舱（深色） | `#0C0E12` / `#151921` / `#1E2430` | `#F1F5F9` / `#94A3B8` | `rgb(26 32 44 / 68%)` / `rgb(20 24 33 / 88%)` | `rgb(23 105 199 / 88%)` + `#FFFFFF` | 正文 `15.8:1` · 次级 `6.78:1` · 主按钮 `6.32:1` |
+| **`G02-Light` 雾石英与松石青** | 连通测速、状态流、音频浮岛（浅色） | `#F1F5F4` / `#FAFCFB` / `#E3ECEA` | `#102321` / `#435B58` | `rgb(255 255 255 / 76%)` / `rgb(249 252 251 / 88%)` | `rgb(12 98 91 / 90%)` + `#FFFFFF` | 正文 `14.8:1` · 次级 `6.64:1` · 主按钮 `5.75:1` |
+| **`G02-Dark` 深礁灰与深翠青** | 连通测速、状态流、音频浮岛（深色） | `#0B1111` / `#131C1C` / `#1B2727` | `#ECFDF5` / `#95B0AC` | `rgb(22 34 34 / 68%)` / `rgb(17 26 26 / 88%)` | `rgb(13 122 110 / 88%)` + `#FFFFFF` | 正文 `16.3:1` · 次级 `7.45:1` · 主按钮 `6.04:1` |
+| **`G03-Light` 暖云母与勃艮第** | 策展画册、播客控制条、精读浮层（浅色） | `#F5F3F0` / `#FDFCFB` / `#EAE5DF` | `#1C1917` / `#57534E` | `rgb(255 253 250 / 76%)` / `rgb(252 250 247 / 88%)` | `rgb(143 29 44 / 90%)` + `#FFFFFF` | 正文 `15.7:1` · 次级 `6.89:1` · 主按钮 `7.18:1` |
+| **`G03-Dark` 曜石褐与暗绯红** | 策展画册、播客控制条、精读浮层（深色） | `#110F10` / `#1A1618` / `#241F22` | `#F5F1F3` / `#A89FA4` | `rgb(34 27 31 / 68%)` / `rgb(25 20 23 / 88%)` | `rgb(176 42 67 / 88%)` + `#FFFFFF` | 正文 `15.7:1` · 次级 `6.86:1` · 主按钮 `7.43:1` |
+
+```css
+/* 成对玻璃色槽即用模板（以 G01 冰川银 / 玄武黑为例） */
+:root {
+  color-scheme: light;
+  --bg-canvas: #f2f4f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e6ecf2;
+  --text-ink: #111827;
+  --text-muted: #475569;
+  --accent: #0b58a6;
+  --text-on-accent: #ffffff;
+  --glass-control-bg: rgb(255 255 255 / 74%);
+  --glass-overlay-bg: rgb(250 252 255 / 88%);
+  --glass-accent-bg: rgb(11 88 166 / 90%);
+  --glass-border: rgba(15, 23, 42, 0.10);
+  --glass-glint: rgba(255, 255, 255, 0.88);
+  --glass-shadow: 0 8px 22px -12px rgba(37, 52, 78, 0.22);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0c0e12;
+  --bg-surface: #151921;
+  --bg-subtle: #1e2430;
+  --text-ink: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #1769c7;
+  --glass-control-bg: rgb(26 32 44 / 68%);
+  --glass-overlay-bg: rgb(20 24 33 / 88%);
+  --glass-accent-bg: rgb(23 105 199 / 88%);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-glint: rgba(235, 245, 255, 0.24);
+  --glass-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.58);
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root, [data-theme="dark"] {
+    --glass-control-bg: var(--bg-surface);
+    --glass-overlay-bg: var(--bg-surface);
+    --glass-accent-bg: var(--accent);
+  }
+}
+```
+
 ---
 
 ## 二、 6 套锁死 `:root` 字号变量的排印系统（根治乱写十几种字号与 `<11px` 小字）
 
-**强制纪律**：新建界面必须在 `:root` 预先锁死 **4–5 档字号变量**（最小档 `--fs-xs` **不得小于 `12px`**），业务选择器一律引用 `var(--fs-*)`，**严禁在各组件里随手散写 `9px / 10px / 11px / 13px / 15px / 17px / 19px`**，这样即使长对话发生上下文压缩也不会突破字号底线或制造视觉熵增。
+优先沿用产品字阶。新建常规工具可先在 `:root` 设 4–5 档字号，最小档从 12px 起，正文按持续阅读需要放大。工具、海报和长文按角色增减，字号变量集中维护。用真实字体和缩放验证，不能靠缩小文字腾出空间。
+
+**排印克制补充**：
+- 控制字族数量，标题和正文可依内容分工。数字优先用支持 `tabular-nums` 的正文字体，代码或等宽数据再选独立字族。
+- **正文与列表同尺度 + 语义字重分层**：正文连续段落与正文内的无序/有序列表统一采用 `--fs-base`（不把首段刻意放大成 `.lead` 压小后续段落，也不把正文列表缩成小号附注）；子标题、按钮与标签优先靠**字重、字族与颜色**拉开层级，不临时造零碎中间字号；英文 UI 标签与表头默认采用自然大小写（Sentence case），避免全大写拉宽字距微标签。
 
 ### 1. 字阶变量锁（二选一：高密工具档 vs 舒展阅读档）
 
@@ -82,11 +148,11 @@
 
 ### 2. 六套离线安全的跨平台中英混排字体栈（不依赖外网 CDN）
 
-| 编号与气质 | `--font-sans` / `--font-display` 离线字体栈 | `--font-mono` 等宽数字与代码栈 | 适用器物 |
+| 编号与气质 | `--font-sans` / `--font-display` 离线字体栈 | 可选代码/终端等宽栈（普通业务数值勿引第 3 字族，直接用正文 `tabular-nums`） | 适用器物 |
 | --- | --- | --- | --- |
-| **`T01` 现代中性精密栈** | `"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif` | `"JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, monospace` | 探针、控制台、插件 HUD |
-| **`T02` 人文书卷衬线标题 + 清爽正文** | 标题：`"Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", Georgia, serif`<br>正文：同 `T01` 无衬线 | 同上 | 法考错题本、文献边注页、播客文稿 |
-| **`T03` 严肃公文校样栈** | 正文：`"PingFang SC", "Microsoft YaHei", system-ui, sans-serif`<br>条款编号/金额：强制 `tabular-nums` | `"SF Mono", Consolas, "Liberation Mono", monospace` | 合同脱敏、法规对照、财务账单 |
+| **`T01` 现代中性精密栈** | `"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif` | 仅代码/终端/日志按需启用：`"JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, monospace` | 探针、控制台、插件 HUD |
+| **`T02` 人文书卷衬线标题 + 清爽正文** | 标题：`"Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", Georgia, serif`<br>正文：同 `T01` 无衬线 | 已满 2 字族；普通金额/编号/时长直接对正文开 `tabular-nums`，禁叠第 3 套等宽字体 | 法考错题本、文献边注页、播客文稿 |
+| **`T03` 严肃公文校样栈** | 正文：`"PingFang SC", "Microsoft YaHei", system-ui, sans-serif`<br>条款编号/金额：强制 `tabular-nums` | 仅原始日志/代码按需启用：`"SF Mono", Consolas, "Liberation Mono", monospace` | 合同脱敏、法规对照、财务账单 |
 | **`T04` 瑞士几何高张力栈** | `"Helvetica Neue", "Arial", "PingFang SC", "Microsoft YaHei UI", sans-serif`（标题 `font-weight: 700; letter-spacing: -0.025em`） | `"Cascadia Mono", "Consolas", monospace` | 瑞士网格矩阵、档位公示页 |
 | **`T05` 温润低噪长读栈** | `system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif`（正文 `letter-spacing: 0.01em`） | `ui-monospace, SFMono-Regular, Consolas, monospace` | 电子墨水背题、专注写作台 |
 | **`T06` 移动端原生触感栈** | `-apple-system, BlinkMacSystemFont, "Roboto", "PingFang SC", "MiSans", sans-serif` | `ui-monospace, "SF Mono", monospace` | 手机竖屏测速、移动素材库 |

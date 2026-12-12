@@ -46,7 +46,7 @@
 
 ### 作为技能安装
 
-下载并解压仓库 ZIP，把包含 `SKILL.md` 的整个 `untemplated-ui` 文件夹放入宿主的技能目录。保留 `references/`、`assets/` 和 `scripts/` 的相对位置。
+在[最新发行页](https://github.com/wssfk12138/untemplated-ui/releases/latest)下载并解压技能 ZIP，把包含 `SKILL.md` 的整个 `untemplated-ui` 文件夹放入宿主的技能目录。保留 `references/`、`assets/` 和 `scripts/` 的相对位置。
 
 | 宿主 | 安装位置 |
 | --- | --- |
@@ -186,7 +186,7 @@ python untemplated-ui/scripts/score-style-source.py --html index.html --check-ae
 
 ## 许可证
 
-内置 StyleKit 素材来自 [AnxForever/stylekit](https://github.com/AnxForever/stylekit)，依 MIT 许可分发，版权归属为 Copyright (c) 2026 AnxForever。分发这些素材时请随附 [StyleKit 许可全文](untemplated-ui/references/stylekit/NOTICE.md)。Untemplated UI 本体采用 [MIT 许可证](LICENSE)。第三方名称和标志归各自权利人所有。
+内置 StyleKit 素材来自 [AnxForever/stylekit](https://github.com/AnxForever/stylekit)，依 MIT 许可分发，版权归属为 Copyright (c) 2026 AnxForever。分发这些素材时请随附 [StyleKit 许可全文](untemplated-ui/references/stylekit/NOTICE.md)。Untemplated UI 本体采用 [MIT 许可证](LICENSE)。Liquid Glass 随包组件、运行依赖和字体的授权见[第三方许可声明](untemplated-ui/assets/liquid-glass-notices.txt)。第三方名称和标志归各自权利人所有。
 
 <a id="sponsor"></a>
 

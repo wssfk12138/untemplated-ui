@@ -1,6 +1,6 @@
 # 设计规范、来源与量化微质感转换律
 
-用于选择设计依据、把抽象的“好看/柔和/现代”转化为可执行的 CSS 标尺，并解决规范冲突。涉及新界面设计（Track B）或存量界面审美精修（Track A）时必读本专题。
+在选择排印、配色、空间参数和平台依据时查阅对应章节。示例尺寸是起点，结合用户要求、可达性与实际内容调整。
 
 ## 一、 Apple HIG 优先与跨体系协同
 
@@ -14,6 +14,20 @@
 | **颜色与柔和表面** | 按语义角色使用颜色，亮暗模式分别校准表面明度与前景对比度；状态表达结合图标/文案，不单独依赖高饱和色块 | [颜色](https://developer.apple.com/cn/design/human-interface-guidelines/color) |
 | **交互与物理反馈** | 优先平台习惯一致的控件；提供明确的悬停、按下微阻尼、加载与恢复路径；按操作频率控制动效时长 | [组件](https://developer.apple.com/cn/design/human-interface-guidelines/components)、[模式](https://developer.apple.com/cn/design/human-interface-guidelines/patterns) |
 | **包容性与无障碍** | 满足对比度、200% 文字放大重排、足够命中区、键盘焦点与 `prefers-reduced-motion` 降级，详见 [无障碍检查](accessibility.md) | [无障碍](https://developer.apple.com/cn/design/human-interface-guidelines/accessibility) |
+
+### Apple HIG 跨平台可验证落地细则（含 Liquid Glass 规范）
+
+宏观外壳选型、信息架构去重与五套开箱即用 CSS 骨架见 [应用宏观布局拓扑与信息架构去重指南](craft-library/app-layout-and-ia-archetypes.md)；日常界面审查须同时核验以下三条 HIG 硬约束：
+
+1. **空间三层职责分离（Content / Floating Control / Modal）**
+   - **内容层**承载表格、正文、图表与列表。默认使用稳定实色和明度分组，指定透明背景时参照[透明内容区](reference-and-material.md#用户指定透明内容区)。
+   - **第 2 层 · 浮动功能控制层（Floating Liquid Glass Control Layer）**：仅用于悬浮在内容之上的顶栏、底部 Tab Capsule 或边缘浮动控制岛，通过折射/模糊、细高光边与柔和投影与底层内容拉出层次；**严禁“玻璃叠玻璃”**（浮动玻璃栏内部嵌套的子胶囊或按钮改用微实底或纯高对比图标/文字，不再叠加第二层 `backdrop-filter`）。
+   - **第 3 层 · 按需模态层（Sheet / Popover Layer）**：承载详情检视、次级表单或行内属性展开，按需唤起并在关闭后完整归还第 1 层工作区空间。
+2. **macOS 与 iOS 导航及容器职责边界**
+   - **桌面工具栏与详情栏**。顶栏可从 48–56px 单行开始试排。仅在持续比较或编辑确有价值时保留可收折右栏，重复信息改为就近操作或按需浮层。
+   - **iOS Large Title 收束、Tab Bar 与 Pull-Down Menu**：移动端采用紧凑摘要或随滚动收束为粘性状态条的标题区；底部悬浮 Tab Capsule 仅放 2–4 个互斥一级域，子页走栈式返回或 Sheet（严禁跳出底部 Tab Bar 丢失当前选中透镜）；`⋯` 下拉菜单仅收纳导入/导出/备份/恢复默认等低频动作，严禁把同屏已可见的主按钮和一级入口抄进菜单凑数。
+3. **控件静息态可发现性（Rest-State Affordance）**
+   - 任何可交互的筛选项、标签或轻量触发器在**未选中 / 未悬停静息态**下必须清晰可辨：未选中的筛选胶囊（Filter Chip）**必须带有 `1px` 微边框（如 `var(--border-subtle)`）或可辨识的微底色（`var(--bg-subtle)`）**；严禁使用零边框、透明底配纯灰字的“隐形假按钮”，也严禁在移动端触控流中混入 `13px` 桌面裸复选框。
 
 ## 感知与操作参数的适用边界
 

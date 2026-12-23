@@ -33,10 +33,10 @@
 
 | 级别 | 判定标准与适用场景 | 推荐形态 | 不可妥协的护栏 |
 | --- | --- | --- | --- |
-| **`L1` 纯图标按钮**<br>*(Icon-Only)* | **全球零歧义标准动作**：播放/朗读、暂停、关闭、返回、搜索、刷新、复制、收藏/星标、编辑、删除、设置、深浅主题、更多（`⋯`）、展开/收起、步进箭头（`<` `>`） | 透明幽灵或微浅底图标按钮；图形精致（`16–20px` 或句末 `1em`），**砍掉冗余“播放”“复制”“设置”文字** | 必带 `aria-label` 与桌面 `title`；触控热区用透明内边距或伪元素扩至 `>=36×36px`（绝不把可见外框吹大）；激活/播放态外框尺寸严格锁定不变 |
-| **`L2` 手势替代**<br>*(Gesture + Quiet Cue)* | 移动端/平板的**连续流式切换**：上一词/下一词、上一题/下一题、切卡、底部抽屉下拉关闭 | **移除底栏占空间的 `← 上一词 / 下一词 →` 文本大按钮**；改用跟手左右横滑 + 角落轻量页码（如 `46 / 87`）+ 桌面键盘 `←/→` + 顶部词带/目录单击直达 | 必配可见线索（露边、页码或抓手条）和单击到达路径；作答输入/文本选区期间锁定横滑防误切（见 [物理动效与手势配方库](motion-and-gesture-recipes.md)） |
-| **`L3` 紧凑短词按钮**<br>*(Short Label / Icon+Text)* | **图标不足以区分语义的核心业务动作**：如“美音 / 英音”“存入作文本”“套用模板”“提交批改”“导出脱敏稿” | 动词精准控制在 2–4 字；每个操作区**最多 1 个实心主按钮**，其余降为无框文字链或浅底次按钮；同行超过 4 项时将低频项收进 `⋯` 菜单 | 严禁为了精简把需要语义区分的业务动作硬改成抽象纯图标 |
-| **`L4` 原位直接操纵**<br>*(Direct Manipulation)* | 点句子即定位/高亮、点敏感词直接切打码/保留、点表头排序 | 省去独立的“切换状态”按钮，对象自身承接点击 | 为可点对象加轻底色/下虚线或悬停指针提示可交互性 |
+| **`L1` 纯图标** | 当前语境下，初见者能从形状和位置明确推断对象和结果。如播放器中的播放与暂停 | 图形紧凑、热区充分。保留稳定的无障碍名称和焦点提示 | 同一星形可能是评分、标记或收藏。存在这种分歧、动作危险或容易误解时选 L3。提示文字不能只靠悬停 |
+| **`L2` 手势并行** | 连续切换、就地展开、关闭 | 提供方向、位置或露边线索，同时有轻量点按入口 | 能直达的目录可以复用。保护输入、选区与系统边缘。取消不提交，见[动作示例](motion-and-gesture-recipes.md) |
+| **`L3` 可见短词** | 关键业务、陌生概念、范围易混，如“预览 / 送出”“本项 / 全部” | 动词说明结果，必要时带对象；弱化低频入口的外框 | 不硬限字数或按按钮数量折叠。高频、需对比或承诺保留的动作优先直达 |
+| **`L4` 原位直接操纵**<br>*(Direct Manipulation)* | 点句子即定位/高亮、点敏感词直接切打码/保留、点表头排序 | 省去独立的“切换状态”按钮，对象自身承接点击 | 为可点对象加轻底色/下虚线或常态图形提示可交互性，并提供键盘入口 |
 
 ---
 
@@ -155,8 +155,8 @@
   transform: scale(0.97);
 }
 .filter-chip[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--accent) 12%, var(--bg-surface));
-  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
+  color: var(--accent-text, var(--accent));
   border-color: color-mix(in srgb, var(--accent) 36%, transparent);
   font-weight: 600;
 }
@@ -178,11 +178,16 @@
   transition: background-color 140ms ease, color 140ms ease, transform 120ms ease-out;
 }
 .icon-btn::after { content: ""; position: absolute; inset: -2px; }
+@media (any-pointer: coarse) {
+  .icon-btn { width: 48px; height: 48px; } /* 预留真实空间，避免相邻目标互相覆盖 */
+  .icon-btn::after { inset: 0; }
+}
 .icon-btn svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
 @media (hover: hover) and (pointer: fine) {
   .icon-btn:hover { background: var(--bg-subtle); color: var(--text-ink); }
 }
-.icon-btn:active { transform: scale(0.94); }
+.icon-btn:active svg { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) { .icon-btn:active svg { transform: none; } }
 
 /* 句末随文等高朗读按钮（图标严锁 1em，盒模型 >=24px 合规不撑行距，伪元素再扩触控区至 36px） */
 .inline-audio-btn {
@@ -210,7 +215,7 @@
 
 ### 三款高频复合控件与边缘遮罩原子（告别“独立带框按钮墙”）
 
-- **`C-A` 连体共享胶囊工具组（Unified Action Capsule，`role="toolbar"` + `aria-label`）**：2–5 个关联动作（如播放/跳秒、撤销/重做/分割、紧凑模式组）共享**唯一外层表面壳** `.btn-group`，内部子项 `.btn-group-item` 为零外框透明平按钮，分组之间用 `1px` 内缩线 `.btn-group-sep` 分隔（**严禁在连体组内再嵌套独立带框 `.btn`**）；同行独立按钮或两个胶囊组之间间距保持 `>= 8px` 防视觉粘连，同行所有控件锁定同一高度档位（如统一 `36px` 或 `40px`，严禁用 `transform: scale()` 强凑高度）。
+- **`C-A` 连体共享胶囊工具组（具名 `role="group"`；采用 `toolbar` 时实现方向键管理焦点）**：2–5 个关联动作（如播放/跳秒、撤销/重做/分割、紧凑模式组）共享**唯一外层表面壳** `.btn-group`，内部子项 `.btn-group-item` 为零外框透明平按钮，分组之间用 `1px` 内缩线 `.btn-group-sep` 分隔（**严禁在连体组内再嵌套独立带框 `.btn`**）；同行独立按钮或两个胶囊组之间间距保持 `>= 8px` 防视觉粘连，同行所有控件锁定同一高度档位（如统一 `36px` 或 `40px`，严禁用 `transform: scale()` 强凑高度）。
 
 ```css
 .btn-group {

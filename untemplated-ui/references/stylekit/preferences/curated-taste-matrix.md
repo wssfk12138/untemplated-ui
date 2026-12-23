@@ -50,5 +50,5 @@
 
 - **游戏、动漫与幻想 HUD（20 款）**：`arcade-crt` · `cel-shading` · `cyber-anime` · `cyber-wafuu` · `cyberpunk-neon` · `ghibli-style` · `gothic-lolita` · `jrpg` · `magic-circle` · `mecha` · `neon-samurai` · `neon-tokyo` · `pixel-anime` · `pixel-art` · `sci-fi-hud` · `shoujo-manga` · `steampunk` · `vhs-aesthetic` · `visual-novel` · `witchcore`
 - **极端实验、故障与反可用性（14 款）**：`acid-graphics` · `anti-design` · `broadcast-glitch` · `brutalist-web` · `cubism` · `generative-art` · `glitch-art` · `graffiti-street` · `holographic` · `kinetic-constructivism` · `maximalism` · `op-art` · `pastel-goth` · `surrealism`
-- **重度戏剧化年代、艺术画派与民俗节庆（18 款）**：`african-textile` · `art-nouveau` · `comic-style` · `cyber-chinese` · `film-noir` · `gothic` · `impressionist-oil` · `indian-festive` · `islamic-geometric` · `medieval-manuscript` · `outrun` · `pop-art` · `synthwave` · `ukiyo-e-digital` · `vaporwave` · `victorian-botanical` · `y2k`
-- **高干扰营销巨幕与着色器背景（6 款）**：`cinematic-video-hero` · `full-page-scroll` · `hero-fullscreen` · `neon-gradient` · `particle` · `shader-gradient`
+- **重度戏剧化年代、艺术画派与民俗节庆（17 款）**：`african-textile` · `art-nouveau` · `comic-style` · `cyber-chinese` · `film-noir` · `gothic` · `impressionist-oil` · `indian-festive` · `islamic-geometric` · `medieval-manuscript` · `outrun` · `pop-art` · `synthwave` · `ukiyo-e-digital` · `vaporwave` · `victorian-botanical` · `y2k`
+- **高干扰营销巨幕与着色器背景（7 款）**：`cinematic-video-hero` · `full-page-scroll` · `hero-fullscreen` · `neon-gradient` · `parallax-sections` · `particle` · `shader-gradient`

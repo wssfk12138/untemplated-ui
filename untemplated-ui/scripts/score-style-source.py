@@ -134,8 +134,112 @@ def _collapse_clamp_tokens(val):
     return "".join(out)
 
 
+_FONT_VAR_RE = re.compile(
+    r"^--(?:fs|font-size|type-size)(?:-[\w-]+)?$|"
+    r"^--text-(?:xs|sm|md|base|lg|xl|[2-9]xl|display|hero|title|h[1-6]|body|caption|micro|label|size(?:-[\w-]+)?)$",
+    re.I,
+)
+_NUMERIC_RATIO_RE = re.compile(
+    r"(?<![/\d])(?!19\d\d\s*/|20\d\d\s*/)\d{1,3}\s*/\s*(?!19\d\d\b|20\d\d\b)\d{1,3}(?![/\d])"
+)
+_MONO_FAMILY_RE = re.compile(
+    r"\b(?:ui-monospace|monospace|jetbrains\s+mono|sf\s*mono|sfmono-regular|cascadia\s+mono|consolas|menlo)\b",
+    re.I,
+)
+_PROPORTIONAL_FAMILY_RE = re.compile(
+    r"\b(?:sans-serif|serif|system-ui|-apple-system|blinkmacsystemfont|inter|geist|helvetica|arial|roboto|pingfang|yahei|songti|georgia|segoe\s+ui)\b",
+    re.I,
+)
+
+
+def _split_top_level_commas(expr):
+    parts = []
+    cur = []
+    depth = 0
+    for ch in expr:
+        if ch == "(":
+            depth += 1
+        elif ch == ")" and depth > 0:
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append("".join(cur))
+            cur = []
+            continue
+        cur.append(ch)
+    parts.append("".join(cur))
+    return parts
+
+
+def _eval_simple_calc_px(inner):
+    if re.search(r"(?<![a-z])(?:vw|vh|vmin|vmax|svw|dvw|lvw|svh|dvh|lvh|cqw|cqi|cqh|em|ch|ex)\b|%|[\*/]", inner, re.I):
+        return None
+    if not re.fullmatch(r"[\s+\-0-9.pxremPXREM]+", inner):
+        return None
+    tokens = re.findall(r"([+-]?)\s*((?:\d+(?:\.\d+)?|\.\d+))\s*(px|rem)", inner, re.I)
+    if not tokens:
+        return None
+    leftover = re.sub(r"[+-]?\s*(?:\d+(?:\.\d+)?|\.\d+)\s*(?:px|rem)", "", inner, flags=re.I).strip()
+    if leftover:
+        return None
+    total = 0.0
+    for sign, num, unit in tokens:
+        val = float(num) * (16.0 if unit.lower() == "rem" else 1.0)
+        total += -val if sign == "-" else val
+    return round(total, 2) if total > 0 else None
+
+
+def _normalize_font_size_expr(val):
+    """Strip fluid clamp() preferred expression and evaluate simple px/rem calc() sums."""
+    out = []
+    i = 0
+    low = val.lower()
+    n = len(val)
+    while i < n:
+        is_word_edge = i == 0 or not (low[i - 1].isalnum() or low[i - 1] in "_-")
+        if is_word_edge and low.startswith("clamp(", i):
+            depth = 1
+            j = i + 6
+            while j < n and depth > 0:
+                if val[j] == "(":
+                    depth += 1
+                elif val[j] == ")":
+                    depth -= 1
+                j += 1
+            inner = val[i + 6 : j - 1 if depth == 0 else j]
+            args = _split_top_level_commas(inner)
+            if len(args) == 3:
+                min_n = _normalize_font_size_expr(args[0])
+                max_n = _normalize_font_size_expr(args[2])
+                out.append(f"{min_n} {max_n}")
+            else:
+                out.append(val[i:j])
+            i = j
+        elif is_word_edge and low.startswith("calc(", i):
+            depth = 1
+            j = i + 5
+            while j < n and depth > 0:
+                if val[j] == "(":
+                    depth += 1
+                elif val[j] == ")":
+                    depth -= 1
+                j += 1
+            inner = val[i + 5 : j - 1 if depth == 0 else j]
+            evaluated = _eval_simple_calc_px(inner)
+            if evaluated is not None:
+                out.append(f"{evaluated}px")
+            i = j
+        else:
+            out.append(val[i])
+            i += 1
+    return " ".join(part for part in ("".join(out),) if part)
+
+
+def _extract_min_font_px(values):
+    return _extract_px_values([_normalize_font_size_expr(v) for v in values])
+
+
 def _extract_type_tier_px(values):
-    return _extract_px_values([_collapse_clamp_tokens(v) for v in values])
+    return _extract_px_values([_normalize_font_size_expr(_collapse_clamp_tokens(v)) for v in values])
 
 
 def _is_dark_selector(header):
@@ -287,19 +391,28 @@ def audit_aesthetics(
     rule_blocks = _extract_rule_blocks(effective_sheet)
 
     # 1. Background declaration inventory (not rendered elevation or OKLCH evaluation)
+    non_color_len_re = re.compile(r"^\s*-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|%|vw|vh|dvh|svh)\s*$", re.I)
     bg_values = (
         properties.get("background-color", [])
         + properties.get("background", [])
-        + [v for k, vals in variables.items() if "bg" in k.lower() or "surface" in k.lower() for v in vals]
+        + [
+            v
+            for k, vals in variables.items()
+            if re.search(r"(?:bg|surface|canvas|paper|panel|card|sheet|elevated)", k, re.I)
+            for v in vals
+            if not non_color_len_re.match(v)
+        ]
     )
     distinct_bgs = {re.sub(r"\s+", "", v.lower()) for v in bg_values if not v.lower().startswith("url(")}
     if len(distinct_bgs) >= 3:
         passed.append("surface-elevation: >=3 distinct background/surface tokens detected")
+    elif len(distinct_bgs) == 2:
+        passed.append("surface-elevation: 2 distinct background/surface tokens detected (flat archival or minimal surface hierarchy)")
     else:
         findings.append({
             "rule": "surface-elevation",
             "tier": "Finish",
-            "message": f"Only {len(distinct_bgs)} distinct background surface value(s) found. Establish a 3-tier soft surface hierarchy (canvas -> surface -> subtle/elevated).",
+            "message": f"Only {len(distinct_bgs)} distinct background surface value(s) found. Consider separating canvas and content surfaces when hierarchy needs visual grounding.",
         })
 
     # 2. Border & shadow softness (Gestalt proximity & soft border check)
@@ -357,19 +470,24 @@ def audit_aesthetics(
     if len(radii_px) >= 2:
         passed.append(f"concentric-radii-scale: multiple radius steps detected ({radii_px})")
     elif len(radii_px) == 1:
-        findings.append({
-            "rule": "concentric-radii-scale",
-            "tier": "Finish",
-            "message": f"Only a single border-radius ({radii_px[0]}px) is used across styles. Nested containers and inner buttons/pills should follow R_outer = R_inner + Padding.",
-        })
+        passed.append(f"concentric-radii-scale: single consistent radius ({radii_px[0]}px); verify nested corners in browser if applicable")
 
     # 4. Heuristic spacing multiplier hierarchy (>= 1.5x)
     spacing_px = _extract_px_values(
         properties.get("padding", [])
         + properties.get("padding-top", [])
+        + properties.get("padding-right", [])
+        + properties.get("padding-bottom", [])
         + properties.get("padding-left", [])
+        + properties.get("padding-inline", [])
+        + properties.get("padding-inline-start", [])
+        + properties.get("padding-inline-end", [])
+        + properties.get("padding-block", [])
+        + properties.get("padding-block-start", [])
+        + properties.get("padding-block-end", [])
         + properties.get("gap", [])
         + properties.get("row-gap", [])
+        + properties.get("column-gap", [])
     )
     if len(spacing_px) >= 2 and (max(spacing_px) / min(spacing_px) >= 1.5):
         passed.append(f"spacing-hierarchy: proportional spacing steps detected ({spacing_px})")
@@ -381,12 +499,12 @@ def audit_aesthetics(
         })
 
     # 5. Heuristic typography scale, sub-minimum (<11px) floor & Visual Entropy check
-    explicit_fs_px = _extract_px_values(
+    explicit_fs_px = _extract_min_font_px(
         properties.get("font-size", [])
         + [
             v
             for k, vals in variables.items()
-            if re.match(r"^--(?:fs|font-size)(?:-[\w-]+)?$", k.lower())
+            if _FONT_VAR_RE.match(k)
             for v in vals
         ]
     )
@@ -395,7 +513,7 @@ def audit_aesthetics(
         findings.append({
             "rule": "sub-minimum-font-size",
             "tier": "Floor",
-            "message": f"Sub-minimum font-size declaration(s) <11px detected ({sub_min_px}px). Lock `:root` font-size tokens with minimum `--fs-xs >= 12px`.",
+            "message": f"Sub-minimum font-size declaration(s) <11px detected ({sub_min_px}px). Check the rendered role and zoom. For small labels try 12px or larger and reflow if needed.",
             "samples": sub_min_px[:5],
         })
     font_sizes_px = _extract_type_tier_px(
@@ -403,7 +521,7 @@ def audit_aesthetics(
         + [
             v
             for k, vals in variables.items()
-            if "font-size" in k.lower() or "text-" in k.lower() or re.match(r"^--fs(?:-[\w-]+)?$", k.lower())
+            if _FONT_VAR_RE.match(k)
             for v in vals
         ]
     )
@@ -413,7 +531,7 @@ def audit_aesthetics(
             findings.append({
                 "rule": "weber-type-scale",
                 "tier": "Reflex",
-                "message": f"Font sizes ({font_sizes_px}) have a total spread of {spread:.2f}x (<1.25x design heuristic; not a psychophysical threshold). Increase contrast between headings/metrics and body text.",
+                "message": f"Font sizes ({font_sizes_px}) have a total spread of {spread:.2f}x (<1.25x design heuristic; not a psychophysical threshold). Check hierarchy in context, including weight, alignment and spacing.",
             })
         else:
             passed.append(f"weber-type-scale: font size spread is {spread:.2f}x ({font_sizes_px})")
@@ -421,19 +539,25 @@ def audit_aesthetics(
             findings.append({
                 "rule": "visual-entropy-type-sizes",
                 "tier": "Finish",
-                "message": f"{len(font_sizes_px)} distinct font sizes declared ({font_sizes_px}). Consolidate into 4-5 purposeful typographic tiers (each fluid clamp() token counts as 1 tier) to reduce visual entropy.",
+                "message": f"{len(font_sizes_px)} distinct font sizes declared ({font_sizes_px}). Review adjacent roles in each rendered viewport. Keep intentional display, reading and data scales. Each fluid clamp() counts once.",
             })
 
     # 6. Tabular numerals for dynamic numbers / metrics
     has_numeric_ui = bool(
         re.search(
-            r"[¥$€]\s*\d|\d+(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+\b|\btoken\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|\b\d+\s*/\s*\d+\b|\b\d+(?:\.\d+)?\s*(?:ms|kb|mb|gb)\b",
+            r"[¥$€]\s*\d|\d+(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+\b|\btoken\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|\b\d+(?:\.\d+)?\s*(?:ms|kb|mb|gb)\b",
             visible_text,
             re.I,
         )
+        or _NUMERIC_RATIO_RE.search(visible_text)
+    )
+    ff_vals = properties.get("font-family", []) + properties.get("font", [])
+    mono_only_font = bool(ff_vals) and all(
+        _MONO_FAMILY_RE.search(v) and not _PROPORTIONAL_FAMILY_RE.search(v)
+        for v in ff_vals
     )
     has_tabular_nums = bool(
-        re.search(r"tabular-nums|['\"]tnum['\"]", css, re.I)
+        re.search(r"tabular-nums|['\"]tnum['\"]", css, re.I) or mono_only_font
     )
     if has_numeric_ui and not has_tabular_nums:
         findings.append({
@@ -463,7 +587,7 @@ def audit_aesthetics(
         findings.append({
             "rule": "harsh-status-fill",
             "tier": "Reflex",
-            "message": "Saturated pure red/green background fill detected. Use 10%-15% alpha semantic tints or a 6px-8px peripheral status dot instead.",
+            "message": "Check saturated red or green fills against their intended area, text contrast and non-color signals. Preserve meaningful branding and verified status cues.",
         })
     if re.search(r"transition(?:-property)?\s*:\s*all\b", css, re.I):
         findings.append({
@@ -614,9 +738,11 @@ def inspect_source(html="", checks=None, check_aesthetics=False, extra_css="", c
         visible_text = " ".join(parser.text_chunks)
         heading_text = " ".join(parser.heading_chunks)
         raw_source = "\n".join(part for part in (html, extra_css) if part)
+        # A run below the threshold cannot contain a qualifying suffix.
+        # Try the bare form only at its left edge, even in a large offline gallery.
         oversized_data_uris = [
             f"{m.group(1) or 'inline-base64'} (~{len(m.group(0)) // 1024}KB)"
-            for m in re.finditer(r"(?:data:([a-zA-Z0-9/+.-]+);base64,)?[A-Za-z0-9+/=]{102400,}", raw_source)
+            for m in re.finditer(r"(?:data:([a-zA-Z0-9/+.-]+);base64,|(?<![A-Za-z0-9+/=]))[A-Za-z0-9+/=]{102400,}", raw_source)
         ]
         result["aestheticAudit"] = audit_aesthetics(
             css,

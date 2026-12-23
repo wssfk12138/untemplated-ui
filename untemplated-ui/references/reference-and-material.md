@@ -20,7 +20,13 @@
 
 ## 设计背景与表面之间的关系
 
-指定 OneMoreThink 的 Liquid Glass UI 时，从 [逐组件对照](liquid-glass-ui-samples.md) 选择官方离线预览或固定源码。仅要求泛称玻璃风格时，按宿主和内容密度选 [成对玻璃色槽](craft-library/chromatic-and-type-systems.md#深浅成对玻璃专属四槽色板与着色主按钮g01g03wcag-22-aa-实测)、表面和动效配方。StyleKit 的同名规格可作为独立视觉参考。[OneMoreThink 官网](https://liquidglass.onemorethink.dev/docs)
+指定 OneMoreThink 的 Liquid Glass UI 时，从 [逐组件对照](liquid-glass-ui-samples.md) 选择官方离线预览或固定源码。仅要求泛称玻璃风格时，按宿主和内容密度选 [成对玻璃色槽](craft-library/chromatic-and-type-systems.md#深浅主题与玻璃底色)、表面和动效配方。StyleKit 的同名规格可作为独立视觉参考。[OneMoreThink 官网](https://liquidglass.onemorethink.dev/docs)
+
+### 先在真实宿主移植一个控件
+
+1. 从[固定源码与样例](liquid-glass-ui-samples.md)取最接近业务动作的一件。先对照真实画面、选中与非选中、按下、行程、落位，复用其状态、比例和时间关系。仅要样式且宿主受限可从[取景工具](../assets/ui-parts/index.html)取 CSS 近似。明确区分边缘高光、背景模糊与采样折射，不能混称同一实现。
+2. **先能用，再增强。** 保留原生文字、输入、菜单、选区和焦点。壁纸、采样层与界面共享裁切、缩放和位置坐标，光学画布不拦截指针。先有实色或可读底面，着色器异步就绪后再换材质。关闭图形加速、初始化慢或失去上下文时仍能连续操作。记录可交互与光效就绪两个时间点。
+3. **实测后扩展。** 先验一块工作区叠一件浮控，再试多对象同时可见、长时间刷新与快速重复输入。看明暗背景、最大化、分屏、系统缩放、原生标题栏或 WebView 边界，检查文字、滚动、拖窗与点击。若掉帧或延迟，先减采样范围、停隐藏动画或退局部实色。保留可用操作、数据密度和背景主体，不能为表现材质压缩正文或复制两层导航。
 
 ### 用户指定透明内容区
 

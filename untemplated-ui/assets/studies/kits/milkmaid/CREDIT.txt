@@ -1,0 +1,6 @@
+Johannes Vermeer, The Milkmaid, c. 1660. Rijksmuseum, Amsterdam, SK-A-2344.
+Public domain as recorded on the museum object page.
+https://data.rijksmuseum.nl/policy/information-and-data-policy
+https://www.rijksmuseum.nl/en/collection/SK-A-2344
+Image via the museum image service, full composition, scaled by the server.
+https://iiif.micr.io/QkOGy/full/!1200,1200/0/default.jpg

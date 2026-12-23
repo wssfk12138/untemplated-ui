@@ -70,8 +70,8 @@
     - 可拖拽挂件在 `pointermove` 与 `resize` 时按 `clamp(margin, pos, innerWidth - rect.width - margin)` 夹紧；当 `rect.top < bubbleHeight + 16` 时自动将头顶气泡翻转至挂件下方。
 17. **防止单字竖排“面条字”的时间轴/标签保护（Anti-Vertical-Noodle Guard）**  
     - 右侧动态列表、操作按钮与状态列必须为文本容器保留合理最小宽度或 `flex: 1 1 12rem`，短状态词加 `white-space: nowrap`，杜绝因窄列挤压断成一串单字竖排。
-18. **触屏模拟容器隐去粗灰原生滚动槽、留足底栏余量与轻量音频合成（Clean Touch Scrollport & Lightweight Audio）**  
-    - 移动端的横向胶囊筛选轨、横向节点选择器与滑动切卡视口必须设置 `scrollbar-width: none`（配合 `::-webkit-scrollbar { display: none; }`），避免深色或卡片背景露出突兀的浅灰横向滚动条；桌面长表格采用 `6px` 细滑块滚动条。页面有固定底栏时，主滚动区底部预留 `padding-bottom: calc(var(--bottom-bar-h, 64px) + 16px + env(safe-area-inset-bottom, 0px))`；离线演示音频统一使用运行时 `Web Audio API` 合成，严禁内联 `>100 KB` 未压缩 WAV Base64 撑爆单文件体积。
+18. **按输入方式区分细滚动条与触屏无槽滚区、留足底栏余量与轻量音频合成（Adaptive Scrollport & Lightweight Audio）**
+    - 移动触屏端（`@media (pointer: coarse)`）的横向胶囊筛选轨、横向节点选择器与滑动切卡视口可使用 `scrollbar-width: none`（配合 `::-webkit-scrollbar { display: none; }`），避免露出的浅灰滚动槽遮挡内容；桌面长表格及鼠标窄插件小窗（`@media (pointer: fine)`）的纵向滚动区保留 `scrollbar-width: thin` 或 `6–8px` 细滑块便于拖动与位置感知。页面有固定底栏时，主滚动区底部预留 `padding-bottom: calc(var(--bottom-bar-h, 64px) + 16px + env(safe-area-inset-bottom, 0px))`；离线演示音频统一使用运行时 `Web Audio API` 合成，严禁内联 `>100 KB` 未压缩 WAV Base64 撑爆单文件体积。
 19. **产品画面外的正交多方案对比顶栏（External Scheme Switcher Bar）**  
     - 当单文件交付 2–3 套设计方案供用户对比时，把方案切换器做成**位于产品画布外侧顶部的独立深/浅细控制条**（标明：`方案切换 [A 瑞士矩阵] [B 边注纸页] [C 紧凑微舱] · 当前取舍说明`），**绝不混进产品自身的导航栏里冒充业务菜单**，且切换方案时保持同一条选中数据不丢失！
 20. **`file://` 受阻时的零安装本地 HTTP 真实取证配方（Zero-Install HTTP Gate）**  

@@ -36,14 +36,16 @@
 
 ## 二、 桌面工作台（macOS App Frame）与手机单手流（iOS Navigation Flow）双端异构铁律
 
+先查[单手、双手、指针和混合输入](attention-and-input.md#一次与连续做三次)。下表是适合双端工具的起点。平板别按宽度自动套桌面版，窄插件也别自动套手机底栏。
+
 跨端保留相同任务与数据语义，分别决定哪些内容应同时可见、操作在哪里、返回时保留什么。能用响应式结构实现就复用，避免仅等比缩放。
 
 | 维度 | 桌面工作台（macOS App Frame） | 手机单手流（iOS Navigation Flow） |
 | --- | --- | --- |
 | **顶栏形态** | 借鉴 **macOS Unified Toolbar**：`48px–56px` 紧凑合一顶栏，单行集成标题、分段视图切换（Segmented Control）、核心汇总微胶囊与主启动动作 | 借鉴 **iOS Large Title 滚动收束**：首屏紧凑标题配右侧轻量工具钮，随列表上滑自动收束为 `44px–48px` 粘性小顶栏，释放纵向可视区 |
-| **导航结构** | 顶栏分段切换或 `210px–250px` 左侧边栏（Sidebar），结合非对称分栏或可收折三栏一屏展示，减少无意义页签切换 | 底部浮动 **Liquid Glass Tab Capsule**（严格 **2–4 个互斥一级域**），贴合安全区单手可达；**禁止在底栏正上方再叠第二层全宽悬浮操作胶囊** |
+| **导航结构** | 顶栏分段切换或 `210px–250px` 左侧边栏（Sidebar），结合非对称分栏或可收折三栏一屏展示，减少无意义页签切换 | 多个互斥一级域可用底部导航，贴合安全区。单任务无需凑页签；避免重复浮栏占用正文。表面随内容与宿主选取 |
 | **首屏可用区** | 高频工作台可先试把约七成高度给主要列表或画布。按能否同屏比较和操作来调，避免纯装饰横幅挤走任务。 | 保留可识别的当前对象与就近操作，按小屏、键盘与安全区实测可见内容。 |
-| **筛选与二元控件** | 紧凑内联分段器、带状态计数的筛选胶囊或表头过滤；原生多选/下拉须保证宽度不截断文本 | **二元开关统一用触控 Toggle Switch**（足够命中区）；多值筛选用**带 `1px` 微边框或微底色的 Filter Chip**；**严禁混用 `13px` 桌面裸复选框或零边框纯灰字假按钮** |
+| **筛选与二元控件** | 紧凑内联分段器、带状态计数的筛选胶囊或表头过滤；原生多选/下拉须保证宽度不截断文本 | 即时生效的二元设置可用开关，批量提交的选项可用复选框，分组筛选可用具名选项。整项可点，状态清晰 |
 | **筛选与首行** | 试排 12–16px 间距，必要时用分隔线。 | 测试误触与视觉粘连，结合热区调整。 |
 
 ---
@@ -63,8 +65,8 @@
   grid-template-rows: 52px minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
-  background: var(--bg-canvas, #f8fafc);
-  color: var(--text-primary, #0f172a);
+  background: var(--bg-canvas);
+  color: var(--text-ink);
 }
 
 /* macOS Unified Toolbar：52px 单行合一，中央放主控制器而非空 flex-1 走廊 */
@@ -74,8 +76,8 @@
   align-items: center;
   gap: 16px;
   padding: 0 20px;
-  background: var(--bg-surface, #ffffff);
-  border-bottom: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .toolbar-center {
@@ -108,8 +110,8 @@
   justify-content: space-between;
   gap: 10px 16px;
   padding: 10px 14px;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
 }
 
@@ -117,8 +119,8 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
 }
 ```
@@ -136,7 +138,7 @@
   grid-template-rows: 52px minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
-  background: var(--bg-canvas, #f8fafc);
+  background: var(--bg-canvas);
 }
 
 .asymmetric-stage {
@@ -154,8 +156,8 @@
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 14px 16px;
 }
@@ -171,8 +173,8 @@
 
 .utility-pod {
   padding: 14px 16px;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
 }
 
@@ -192,7 +194,7 @@
 ### A3 · 桌面可收折三栏主从检查器（Sidebar + Content + Collapsible Inspector）
 
 **适用场景**。用户需要边浏览目录和主画布，边对照选中项的详情或持续编辑属性。
-**结构要点**：支持通过 `[data-inspector-open="false"]` 收折右栏让内容区瞬间扩宽；`<960px` 视口下右栏自动脱离文档流，降级为右侧覆盖 Sheet / Popover，不把中间工作区压成窄条。
+**结构要点**：支持通过 `[data-inspector-open="false"]` 收折右栏让内容区瞬间扩宽；`<960px` 视口下左侧边栏与右侧检查器默认收起（不挤死也不遮挡主工作区），仅在显式切换 `[data-sidebar-open="true"]` 或 `[data-inspector-open="true"]` 时作为浮层抽屉 / Sheet 展开。
 
 ```css
 .app-shell-a3 {
@@ -200,7 +202,7 @@
   grid-template-columns: 228px minmax(0, 1fr) 312px;
   height: 100vh;
   height: 100dvh;
-  background: var(--bg-canvas, #f8fafc);
+  background: var(--bg-canvas);
   overflow: hidden;
 }
 
@@ -209,8 +211,8 @@
 }
 
 .a3-sidebar {
-  border-right: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
-  background: var(--bg-subtle, #f1f5f9);
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
   overflow-y: auto;
   padding: 14px 10px;
 }
@@ -223,8 +225,8 @@
 }
 
 .a3-inspector {
-  border-left: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
-  background: var(--bg-surface, #ffffff);
+  border-left: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px;
@@ -232,30 +234,49 @@
 
 .app-shell-a3[data-inspector-open="false"] .a3-inspector {
   visibility: hidden;
+  pointer-events: none;
   padding: 0;
   border-left: none;
   overflow: hidden;
 }
 
-/* <960px 窄窗口：检查器自动降级为右滑覆盖 Sheet，严禁挤死主工作区 */
+/* <960px 窄窗口：侧栏与检查器默认收起，仅在显式打开时以覆盖抽屉 / Sheet 滑出，避免遮挡主工作区 */
 @media (max-width: 959px) {
   .app-shell-a3,
   .app-shell-a3[data-inspector-open="false"] {
     grid-template-columns: 1fr;
   }
   .a3-sidebar {
-    display: none; /* 改为顶栏抽屉按钮按需拉出 */
+    display: none;
+  }
+  .app-shell-a3[data-sidebar-open="true"] .a3-sidebar {
+    display: block;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: min(280px, calc(100vw - 24px));
+    z-index: 40;
+    border: 1px solid var(--border-strong, var(--border-subtle));
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
   }
   .a3-inspector {
+    display: none;
+  }
+  .app-shell-a3[data-inspector-open="true"] .a3-inspector {
+    display: block;
     position: fixed;
     top: 12px;
     right: 12px;
     bottom: 12px;
     width: min(340px, calc(100vw - 24px));
     z-index: 40;
-    border: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.12));
+    visibility: visible;
+    pointer-events: auto;
+    border: 1px solid var(--border-strong, var(--border-subtle));
     border-radius: 14px;
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
   }
 }
 ```
@@ -274,7 +295,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-canvas, #f8fafc);
+  background: var(--bg-canvas);
   /* 为底部浮动胶囊留出可达滚区，避免最后一条列表项被遮挡 */
   padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
 }
@@ -297,27 +318,13 @@
   scrollbar-width: none;
   padding: 10px 16px;
   margin-bottom: 12px;
-  background: var(--bg-canvas, #f8fafc);
-  border-bottom: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.06));
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-/* 静息态可发现性：未选中胶囊必须带 1px 微边框或微底色，禁止零边框透明灰字 */
-.filter-chip {
+/* .filter-chip 权威样式复用 node scripts/compose-ui.cjs --read filter-chip，此处仅锁定横向防收缩 */
+.sticky-filter-bar .filter-chip {
   flex: 0 0 auto;
-  min-height: 34px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary, #475569);
-  background: var(--bg-subtle, #f1f5f9);
-  border: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
-}
-
-.filter-chip[aria-pressed="true"] {
-  color: var(--text-on-accent, #ffffff);
-  background: var(--accent-primary, #2563eb);
-  border-color: transparent;
 }
 
 .mobile-list-feed {
@@ -340,11 +347,11 @@
   gap: 4px;
   padding: 5px;
   border-radius: 999px;
-  background: var(--bg-glass, rgba(255, 255, 255, 0.78));
+  background: var(--glass-control-bg, rgba(255, 255, 255, 0.78));
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--glass-border, var(--border-subtle));
+  box-shadow: var(--glass-shadow, 0 8px 28px rgba(0, 0, 0, 0.12)), inset 0 1px 0 var(--glass-glint, rgba(255, 255, 255, 0.65));
 }
 ```
 
@@ -362,7 +369,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: var(--bg-canvas, #f8fafc);
+  background: var(--bg-canvas);
 }
 
 /* 第 1 层：边到边内容舞台（实色/纯粹内容面，绝不加 backdrop-filter） */
@@ -382,11 +389,11 @@
   gap: 8px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: var(--bg-glass, rgba(255, 255, 255, 0.76));
+  background: var(--glass-control-bg, rgba(255, 255, 255, 0.76));
   backdrop-filter: blur(18px) saturate(165%);
   -webkit-backdrop-filter: blur(18px) saturate(165%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--glass-border, var(--border-subtle));
+  box-shadow: var(--glass-shadow, 0 6px 24px rgba(0, 0, 0, 0.10)), inset 0 1px 0 var(--glass-glint, rgba(255, 255, 255, 0.6));
 }
 
 .floating-glass-dock.top-center {

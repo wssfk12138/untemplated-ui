@@ -1,0 +1,6 @@
+Study Ink SemiBold — demonstration web subset only. 654 code points, no guarantee of general text coverage.
+Derived from Source Han Serif CN SemiBold, Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0.
+© 2017-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+SIL Open Font License 1.1. Subset, web conversion and name changes via fontTools.
+Original SHA-256 50d3f12201ce2dd840650b6bfa47ebb8572ecf767eec0e5ccb20a247b5bfa805
+https://raw.githubusercontent.com/adobe-fonts/source-han-serif/release/SubsetOTF/CN/SourceHanSerifCN-SemiBold.otf

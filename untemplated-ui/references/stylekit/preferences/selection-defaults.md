@@ -6,14 +6,13 @@
 
 1. **已指定风格 `slug`**：直接读取对应 `../references/styles/<slug>.md` 完整约束区块，无须绕行整组表。
 2. **已有项目局部精修（Track A）**：严守项目现有色板、组件契约与原版高辨识度数据编码；仅在缺少局部层级或组件细节时按需参考配方，不重换整页风格。
-3. **从零新建界面（Track B 单方案）——强制激活严选池，告别“零读取凭本能套卡片”**：
-   - 严禁不读任何具体风格或器物配方就直接凭模型默认记忆写“暖米灰底 + 鼠尾草绿 + 均质圆角白卡”。
-   - 先按 [148 款四级品味筛选矩阵](curated-taste-matrix.md) 从 **Tier S（6 大审美家族，36 款）** 中选取 **1 款最契合产品领域气质的视觉规格** 并实际读取其 `../references/styles/<slug>.md`，同时结合 [高阶品味与器物素材库](../../craft-library/README.md) 选定对应的**去卡片化器物载体**：
-     - **遥测探针、连通性、服务器与开发者工具** -> 优先从 **F1 理性瑞士与工程秩序**（`swiss-style`、`data-dense`、`minimalist-flat`、`blueprint`、`github-style`）或 **F4 精密微光**（`linear-style`）选型，搭配状态带/细线台账载体。
-     - **真题精读、错题本、法规合同与长文校对** -> 优先从 **F2 学术纸本与边注手稿**（`distill-style`、`latex-paper`、`editorial`、`mobile-editorial`、`notion-style`）或 **F3 温润器物**（`scandinavian`、`japanese-fresh`）选型，搭配实体纸页/边注书页载体。
-     - **桌面悬浮挂件、录屏场记、快捷胶囊与紧凑插件** -> 优先从 **F4 精密微光与触感微工具**（`soft-utility`、`macos-vibrancy`、`korean-minimal`、`linear-style`、`bauhaus`）选型，搭配边缘挂件/紧凑单行浮窗载体。
-     - **多源配置、订阅账单、传输记录与统计复盘** -> 优先从 **F5 可信系统台账**（`stripe-style`、`apple-style`、`corporate-clean`、`fluent-design`）或 **F1 `swiss-style`** + **F6 `bento-grid` / `asymmetric-grid`** 选型，搭配无框分组底色/细线对账单载体。
-     - **创意策展、品牌专题与作品集展示** -> 扩展至 **Tier A（31 款叙事与策展池）**（如 `studio-bold`、`swiss-poster`、`luxe-lookbook`、`risograph`、`gallery-dark`）。
+3. **从零新建界面（Track B 单方案）——按内容物质感与操作关系开放选型**：
+   - 不要跳过思考直接凭惯性写“暖米灰底 + 鼠尾草绿 + 均质圆角白卡”或默认蓝灰后台模板。
+   - 先确定业务对象与操作关系，再参考 [148 款四级品味筛选矩阵](curated-taste-matrix.md) 的家族维度与 [组合式设计语言](../../craft-library/README.md) 按维拆件；实际读取命中的 `../references/styles/<slug>.md` 后再做适配。以下领域方向仅为打开思路的**开放线索（非固定绑定）**，色板与排印应从 `P01–P12` / `G01–G03`、`T01–T06` 全池中结合内容独立选取：
+     - 精密监测、指标与工具类：关注共享刻度、异常分离与高扫读秩序（可跨 **F1 / F4 / F6** 按需拆件，不一定固定单一风格或 `P01`）。
+     - 精读、批注、公文与知识类：关注纸面呼吸、边注对齐与长读舒适度（可跨 **F2 / F3** 试排，配合 `T02 / T03 / T05` 与 `P03 / P05 / P06 / P09` 等）。
+     - 悬浮挂件、音频与轻控制类：关注紧凑层级、材质光感与单手/指针效率（可跨 **F4 / F5** 试排，配合 `A5`、`G01–G03`、`P07 / P10–P12` 等）。
+     - 策展、品牌与文化内容类：可扩展至 **Tier A（31 款叙事与策展池）**，由主体、材质与叙事节奏主导构图。
 4. **同题多方案提案（Track B 2–3 版方案）——跨家族正交发散硬约束**：
    - **严禁做“同骨架换三套颜色（如澄白 / 夜航 / 瓷蓝）”**！
    - 每一版方案必须分别选自 `curated-taste-matrix.md` 中**互不相同的审美家族（F1–F5 / Tier A）**，实际读取各自对应的 `styles/<slug>.md`，并在**空间拓扑与核心对象载体**上拉开正交差异（具体组合表见 [反定式与多方案正交矩阵](../../craft-library/anti-collapse-and-divergence.md)）。

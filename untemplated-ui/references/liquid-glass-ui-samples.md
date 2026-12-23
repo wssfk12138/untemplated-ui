@@ -4,6 +4,10 @@
 
 基线为 OneMoreThink 英文版 /docs 与官方源码提交 `476bd84cf60d344ce76c76625bfde2ece43bfe4b`。离线预览采用同一批官方演示、WebGL2、控件行为和弹簧。页首「播放速度」默认选「官网节奏 1×」，逐组件使用上游节奏。选「慢速观摩 0.75×」可看清弹簧、液桥、Tabs 数字与整页波纹。选「官方快切」会调用官方 `setGlassTempo('quick')`。与官网取证时选 1×，并对齐主题、底纹、控件尺寸和交互阶段。慢速时钟只作用于预览 HTML 的动效，演示中的实时时钟和模拟请求仍用实际时间。系统的减少动态效果设置适用于三个档位。[官网总览](https://liquidglass.onemorethink.dev/docs) · [固定版本源码](https://github.com/bilalgursen/liquid-glass/tree/476bd84cf60d344ce76c76625bfde2ece43bfe4b)
 
+## 彩色底景上的动作
+
+[打开三景交互](../assets/studies/glass.html) · [单独取用引擎、底景与控件](craft-library/selected-studies.md#三景玻璃)。在极光海岸、琥珀光带与翡翠叶脉上试用播放、滑杆、开关、分段选取。此为补充研究，原 21 例的版本与节奏独立保留。
+
 ## 复用到自己的项目
 
 1. **React 19 + Tailwind v4**。从源码包的 `component-map.json` 查组件名、演示入口和依赖版本。复制 `src/components/liquid-glass/` 及选中的演示文件，将 `@/` 指向项目源码目录。保留组件、着色器和弹簧源码。可以用官方 CLI 安装单个 registry 项，例如 `npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json`。在线 registry 会随官方更新，严格复现本预览时取本地固定源码。[官方安装](https://liquidglass.onemorethink.dev/docs/installation)

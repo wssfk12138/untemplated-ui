@@ -1,6 +1,6 @@
 # 物理动效与触屏手势原子配方库（Motion & Gesture Primitives）
 
-好的动效不是“到处加花哨动画”，而是用**真实物理惯性、零布局抖动与即时响应**让界面像实体器物一样听话。本库融合一线设计工程原则与 Apple HIG / Material Design 3 动效物理，提供零外部依赖、60fps 纯合成层（`transform` / `opacity`）且内置 `prefers-reduced-motion` 降级的标准配方。
+先确认哪个对象在变化，动作处于按下、行程、落位还是取消。以下是可改的实现起点。优先用 `transform` 和 `opacity`，涉及布局、模糊或着色器时在目标宿主实测帧耗。仅凭属性和动画时长不能保证帧率。下文的窗口监听适用于单次挂载的演示。组件反复挂载时用生命周期清理监听和定时器，避免重复提交。
 
 ---
 
@@ -91,13 +91,13 @@
 
 ### 配方 1 · 跟手卡片横滑切换状态机（轴向锁 + 速度甩动 + 橡皮筋阻尼）
 
-**解决痛点**：拖动粘滞、竖向滚屏误切卡、轻快一划切不动、滑到头撞死墙、选文/输入时误切丢稿、拖出容器松手卡死。
+给连续内容增加横滑，保留点按与键盘替代。示例由同一张卡片原位换内容，`onCommit` 同步更新索引。要替换 DOM 时，先解绑旧实例。若需要现成的图版或取景示例，用[离线部件](README.md#按任务取用运行样例)。
 
 ```css
 .swipe-stage {
   position: relative;
   overflow: hidden;
-  touch-action: pan-y; /* 允许正常竖向滚屏，横向交由状态机接管 */
+  touch-action: pan-y pinch-zoom; /* 允许正常竖向滚屏，横向交由状态机接管 */
 }
 .swipe-card {
   will-change: transform, opacity;
@@ -121,14 +121,15 @@
 function bindSwipeDeck(stage, card, { getIndex, getCount, onCommit }) {
   let activeId = null, startX = 0, startY = 0, startT = 0, dx = 0, locked = null;
 
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const isBlocked = (e) => {
-    if (e.target.closest('input, textarea, select, [contenteditable="true"], [data-no-swipe]')) return true;
+    if (e.target.closest('a, button, input, textarea, select, [role=button], [contenteditable], [data-no-swipe]')) return true;
     const sel = window.getSelection?.();
     return Boolean(sel && !sel.isCollapsed);
   };
 
   stage.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || isBlocked(e)) return;
+    if (activeId !== null || !e.isPrimary || e.button !== 0 || isBlocked(e)) return;
     activeId = e.pointerId;
     startX = e.clientX; startY = e.clientY; startT = performance.now();
     dx = 0; locked = null;
@@ -143,11 +144,16 @@ function bindSwipeDeck(stage, card, { getIndex, getCount, onCommit }) {
       if (Math.abs(rawDx) < 8 && Math.abs(rawDy) < 8) return;
       locked = Math.abs(rawDx) > Math.abs(rawDy) * 1.25 ? 'x' : 'y';
       if (locked === 'y') { activeId = null; return; }
+      stage.setPointerCapture?.(activeId);
       card.classList.add('is-dragging');
     }
     const idx = getIndex(), count = getCount();
     const atEdge = (idx === 0 && rawDx > 0) || (idx === count - 1 && rawDx < 0);
     dx = atEdge ? rawDx * 0.28 : rawDx; /* 首尾边界阻尼橡皮筋阻力 */
+    if (reduced.matches) {
+      card.style.opacity = '0.86';
+      return;
+    }
     const fade = Math.max(0.72, 1 - Math.abs(dx) / (stage.clientWidth * 1.6));
     card.style.transform = `translate3d(${dx}px, 0, 0)`;
     card.style.opacity = String(fade);
@@ -163,31 +169,29 @@ function bindSwipeDeck(stage, card, { getIndex, getCount, onCommit }) {
     const idx = getIndex(), count = getCount();
     const canGoNext = dx < 0 && idx < count - 1;
     const canGoPrev = dx > 0 && idx > 0;
-    const shouldCommit = (canGoNext || canGoPrev) && (Math.abs(dx) > stage.clientWidth * 0.26 || velocity > 0.45);
-
-    if (shouldCommit) {
-      const dir = dx < 0 ? 1 : -1;
-      card.classList.add('is-settling');
-      card.style.transform = `translate3d(${-dir * Math.min(stage.clientWidth * 0.45, 160)}px, 0, 0)`;
-      card.style.opacity = '0';
-      setTimeout(() => {
-        onCommit(idx + dir, dir);
-        card.classList.remove('is-settling');
-        card.style.transform = `translate3d(${dir * 28}px, 0, 0)`;
-        card.style.opacity = '0';
+    const commit = e.type === 'pointerup' && (canGoNext || canGoPrev)
+      && Math.sign(e.clientX - startX) === Math.sign(dx) && Math.abs(e.clientX - startX) >= 8
+      && (Math.abs(dx) > stage.clientWidth * 0.26 || velocity > 0.45);
+    // 只在同一指针正常抬起时切换。同步改索引，避免快速连滑时上次的定时器覆盖本次。
+    const dir = dx < 0 ? 1 : -1;
+    if (commit) onCommit(idx + dir, dir);
+    if (!reduced.matches) {
+      if (commit) {
+        card.style.transform = `translate3d(${dir * 24}px, 0, 0)`;
         void card.offsetWidth;
-        card.classList.add('is-settling');
-        card.style.transform = 'translate3d(0, 0, 0)';
-        card.style.opacity = '1';
-      }, 130);
-    } else {
-      card.classList.add('is-bouncing');
-      card.style.transform = 'translate3d(0, 0, 0)';
-      card.style.opacity = '1';
+      }
+      card.classList.add(commit ? 'is-settling' : 'is-bouncing');
     }
+    card.style.transform = 'none';
+    card.style.opacity = '1';
   };
   window.addEventListener('pointerup', finish);
   window.addEventListener('pointercancel', finish);
+  // 触摸从子元素转交给舞台时，子元素也会冒泡一次捕获丢失。
+  stage.addEventListener('lostpointercapture', e => { if (e.target === stage) finish(e); });
+  window.addEventListener('blur', () => {
+    if (activeId !== null) finish({pointerId: activeId, type: 'blur'});
+  });
 }
 ```
 
@@ -442,7 +446,7 @@ function bindSwipeDeck(stage, card, { getIndex, getCount, onCommit }) {
 
 ### 配方 11 · 长按环形进度防误触确认按钮（Hold-to-Confirm，源自 Kokonut UI 思路）
 
-适用于移动端/紧凑面板的破坏性动作（如“长按重置权重 / 长按清空”）：按住 `1.2s` 环形进度填满后触发，中途松手或滑出立即复位，比原生 `alert()` 更顺手且零误触。
+用于已看清对象与后果的确认步骤。按满只标记就绪，仍在按钮内松手才执行。显示“按住，满环后松开”和就绪反馈。另给可点按、可键盘操作的常规确认入口，调用同一业务防重逻辑。滑出、系统取消和失焦均复位。危险操作不靠时长代替明确确认。
 
 ```css
 .hold-btn {
@@ -467,25 +471,41 @@ function bindSwipeDeck(stage, card, { getIndex, getCount, onCommit }) {
 }
 .hold-btn[data-holding="true"] .hold-ring .prog {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1200ms linear;
+  transition: stroke-dashoffset var(--hold-time, 1200ms) linear;
 }
 ```
 
 ```js
 function bindHoldConfirm(btn, onConfirm, ms = 1200) {
-  let timer = null;
+  let timer, activeId = null;
+  btn.style.setProperty('--hold-time', ms + 'ms');
+  const inside = e => btn.contains(document.elementFromPoint(e.clientX, e.clientY));
   const cancel = () => {
-    clearTimeout(timer); timer = null;
+    clearTimeout(timer);
+    activeId = null;
     btn.dataset.holding = 'false';
+    delete btn.dataset.ready;
   };
-  btn.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
+  btn.addEventListener('pointerdown', e => {
+    if (activeId !== null || !e.isPrimary || e.button !== 0) return;
+    activeId = e.pointerId;
+    btn.setPointerCapture(activeId);
     btn.dataset.holding = 'true';
-    timer = setTimeout(() => { btn.dataset.holding = 'false'; onConfirm(); }, ms);
+    timer = setTimeout(() => { btn.dataset.ready = 'true'; }, ms);
   });
-  window.addEventListener('pointerup', cancel);
-  window.addEventListener('pointercancel', cancel);
-  btn.addEventListener('pointerleave', cancel);
+  btn.addEventListener('pointermove', e => {
+    if (e.pointerId === activeId && !inside(e)) cancel();
+  });
+  btn.addEventListener('pointerup', e => {
+    if (e.pointerId !== activeId) return;
+    const ok = btn.dataset.ready && !btn.disabled && inside(e);
+    cancel();
+    if (ok) onConfirm();
+  });
+  for (const type of ['pointercancel', 'lostpointercapture']) {
+    btn.addEventListener(type, e => { if (e.target === btn && e.pointerId === activeId) cancel(); });
+  }
+  window.addEventListener('blur', cancel);
 }
 ```
 
@@ -575,15 +595,16 @@ function bindAsyncAction(btn, runTask, { resetAfter = 2200, onError } = {}) {
 
 ### 配方 13 · 轨道拖拽滑动确认（Slide-to-Confirm Track，与配方 11 长按确认互补）
 
-- **适用与无障碍护栏**：移动端/平板独立底栏或确认卡上的郑重高代价操作（正式发版、大额提交、交卷封存）；紧凑同行工具栏继续用 `配方 11` 长按环。松手未满 `82%` 行程时弹簧弹回起点，失败自动弹回；滑块按钮支持键盘 `Enter` / `Space` 直接确认，满足 WCAG 2.5.7 拖拽替代要求。
+滑动用于明确对象、后果和退出路径之后的确认步骤。按住拖过阈值再正常松手才执行。另提供真实按钮，点按或键盘打开同一确认流程。键盘快捷键不能替代 [WCAG 2.5.7 要求的单指针路径](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)。示例用原生确认框，生产环境传入包含当前对象及后果的确认函数。组件卸载时清除监听。
 
 ```html
 <div class="slide-confirm" data-state="idle">
-  <span class="slide-confirm-label">滑动确认发布上线</span>
-  <button class="slide-confirm-thumb" type="button" aria-label="向右滑动或按回车确认发布上线">
+  <span class="slide-confirm-label" role="status">滑动确认发布上线</span>
+  <button class="slide-confirm-thumb" type="button" aria-label="向右滑动或点按打开发布确认">
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
   </button>
 </div>
+<button type="button" class="confirm-by-tap">点按确认发布…</button>
 ```
 
 ```css
@@ -603,7 +624,7 @@ function bindAsyncAction(btn, runTask, { resetAfter = 2200, onError } = {}) {
   border: 1px solid var(--border-subtle);
   overflow: hidden;
   user-select: none;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .slide-confirm-label {
   font-size: var(--fs-sm, 0.875rem);
@@ -636,10 +657,17 @@ function bindAsyncAction(btn, runTask, { resetAfter = 2200, onError } = {}) {
   cursor: grabbing;
 }
 .slide-confirm-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.confirm-by-tap { min-height: 44px; margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .slide-confirm-thumb, .slide-confirm-label { transition: none; }
+}
 ```
 
 ```js
-function bindSlideConfirm(track, onConfirm, { doneText = '已确认上线' } = {}) {
+function bindSlideConfirm(track, onConfirm, {
+  doneText = '已确认上线', ask = () => confirm('确认发布当前版本上线？'),
+  tap = track.nextElementSibling,
+} = {}) {
   const thumb = track.querySelector('.slide-confirm-thumb');
   const label = track.querySelector('.slide-confirm-label');
   const initialText = label.textContent;
@@ -655,6 +683,7 @@ function bindSlideConfirm(track, onConfirm, { doneText = '已确认上线' } = {
   const commit = async () => {
     maxTravel = Math.max(0, track.clientWidth - thumb.offsetWidth - 6);
     track.dataset.state = 'pending';
+    if (tap?.matches('.confirm-by-tap')) tap.disabled = true;
     track.style.setProperty('--slide-x', `${maxTravel}px`);
     track.style.setProperty('--slide-prog', '0');
     label.textContent = '正在执行…';
@@ -662,21 +691,25 @@ function bindSlideConfirm(track, onConfirm, { doneText = '已确认上线' } = {
       await onConfirm();
       track.dataset.state = 'done';
       label.textContent = doneText;
+      thumb.disabled = true;
     } catch {
       reset();
+      label.textContent = '未发布，请重试';
+      if (tap?.matches('.confirm-by-tap')) tap.disabled = false;
     }
   };
 
-  thumb.addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && track.dataset.state === 'idle') {
-      e.preventDefault();
-      commit();
-    }
-  });
-
+  const byTap = () => {
+    if (activeId === null && track.dataset.state === 'idle' && ask()) commit();
+  };
+  if (tap?.matches('.confirm-by-tap')) tap.addEventListener('click', byTap);
+  // 同一手势可能再发 click。仅允许真正的短点按或键盘/辅助技术激活。
+  let moved = false;
+  thumb.addEventListener('click', e => { if (!e.detail || !moved) byTap(); });
   thumb.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || track.dataset.state !== 'idle') return;
+    if (activeId !== null || !e.isPrimary || e.button !== 0 || track.dataset.state !== 'idle') return;
     activeId = e.pointerId;
+    moved = false;
     startX = e.clientX;
     currentX = 0;
     maxTravel = Math.max(1, track.clientWidth - thumb.offsetWidth - 6);
@@ -686,6 +719,7 @@ function bindSlideConfirm(track, onConfirm, { doneText = '已确认上线' } = {
 
   thumb.addEventListener('pointermove', (e) => {
     if (e.pointerId !== activeId) return;
+    if (Math.abs(e.clientX - startX) > 5) moved = true;
     currentX = Math.min(maxTravel, Math.max(0, e.clientX - startX));
     track.style.setProperty('--slide-x', `${currentX}px`);
     track.style.setProperty('--slide-prog', (currentX / maxTravel).toFixed(3));
@@ -695,11 +729,16 @@ function bindSlideConfirm(track, onConfirm, { doneText = '已确认上线' } = {
     if (e.pointerId !== activeId) return;
     activeId = null;
     track.classList.remove('is-dragging');
-    if (currentX >= maxTravel * 0.82) commit();
+    if (e.type !== 'pointerup' || Math.abs(e.clientX - startX) > 5) moved = true;
+    if (e.type === 'pointerup' && currentX >= maxTravel * 0.82 && e.clientX - startX >= maxTravel * 0.82) commit();
     else reset();
   };
   thumb.addEventListener('pointerup', finish);
   thumb.addEventListener('pointercancel', finish);
+  thumb.addEventListener('lostpointercapture', e => { if (e.target === thumb) finish(e); });
+  window.addEventListener('blur', () => {
+    if (activeId !== null) finish({pointerId: activeId, type: 'blur'});
+  });
 }
 ```
 
@@ -915,20 +954,22 @@ function bindLiquidSwitchAndSlider(root = document) {
   }
 
   for (const slider of root.querySelectorAll('.range')) {
-    let active = false, lastX = 0, lastT = 0, relax;
+    let active = null, lastX = 0, lastT = 0, relax;
     const resetVel = () => {
       clearTimeout(relax);
       slider.style.setProperty('--vel-sx', '1');
       slider.style.setProperty('--vel-sy', '1');
     };
     slider.addEventListener('pointerdown', (e) => {
-      active = true;
+      if (!e.isPrimary || e.button !== 0 || active !== null) return;
+      active = e.pointerId;
+      slider.setPointerCapture?.(active);
       slider.dataset.dragging = 'true';
       lastX = e.clientX;
       lastT = performance.now();
     });
     slider.addEventListener('pointermove', (e) => {
-      if (!active || reduced.matches) return;
+      if (active !== e.pointerId || reduced.matches) return;
       const now = performance.now();
       const vx = Math.abs(e.clientX - lastX) / Math.max(8, now - lastT);
       const stretch = Math.min(0.24, vx * 0.16);
@@ -939,7 +980,14 @@ function bindLiquidSwitchAndSlider(root = document) {
       clearTimeout(relax);
       relax = setTimeout(resetVel, 95);
     });
-    const end = () => { active = false; delete slider.dataset.dragging; resetVel(); };
+    const end = e => {
+      if (active === null || (e.type !== 'blur' && e.pointerId !== active)) return;
+      active = null;
+      delete slider.dataset.dragging;
+      resetVel();
+    };
+    window.addEventListener('blur', end);
+    slider.addEventListener('lostpointercapture', end);
     slider.addEventListener('pointerup', end);
     slider.addEventListener('pointercancel', end);
   }

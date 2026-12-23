@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光的形状 · 液态玻璃交互图册</title>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<main>
+<header>
+  <div><h1>光的形状</h1><p class="topic">液态玻璃交互图册</p></div>
+  <div class="prefs">
+    <fieldset id="finish" aria-label="玻璃表面">
+      <label><input type="radio" name="finish" value="clear" checked><span>清透</span></label>
+      <label><input type="radio" name="finish" value="mist"><span>柔雾</span></label>
+      <label><input type="radio" name="finish" value="solid"><span>实色</span></label>
+    </fieldset>
+    <label class="motion"><input type="checkbox" id="slow">慢放回弹</label>
+    <label class="motion"><input type="checkbox" id="still">减少动态</label>
+  </div>
+</header>
+<section class="stage" data-scene="coast" aria-label="交互预览">
+  <img id="photo" alt="">
+  <div class="caption"><span id="number">01 / 03</span><strong id="sceneTitle">极光海岸</strong></div>
+  <div class="player">
+    <button id="play" aria-label="播放演示" class="lens">
+      <canvas aria-hidden="true"></canvas>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path class="start" d="M14 9 Q14 4 19 7 L42 21 Q46 24 42 27 L19 41 Q14 44 14 39 Z"/>
+        <path class="pause" d="M11 10 Q11 7 14 7 H18 Q21 7 21 10 V38 Q21 41 18 41 H14 Q11 41 11 38 Z M28 10 Q28 7 31 7 H35 Q38 7 38 10 V38 Q38 41 35 41 H31 Q28 41 28 38 Z"/>
+      </svg>
+    </button>
+    <div class="track">
+      <div class="rail"></div>
+      <div class="lens" id="thumb"><canvas aria-hidden="true"></canvas></div>
+      <input id="seek" type="range" min="0" max="100" step="1" value="36" aria-label="演示进度">
+    </div>
+    <div class="times"><span id="progress">36%</span>
+      <button id="loop" role="switch" aria-checked="false">
+        <span id="loopState">循环关</span><span class="bed"><i class="lens" id="knob"><canvas aria-hidden="true"></canvas></i></span>
+      </button>
+    </div>
+  </div>
+  <fieldset id="scenes" aria-label="选择底景">
+    <i class="lens" id="tab"><canvas aria-hidden="true"></canvas></i>
+    <label><input type="radio" name="scene" value="coast" checked><span>极光海岸</span></label>
+    <label><input type="radio" name="scene" value="amber"><span>琥珀光带</span></label>
+    <label><input type="radio" name="scene" value="leaf"><span>翡翠叶脉</span></label>
+  </fieldset>
+</section>
+<div class="bar"><span id="status" role="status"></span><a id="download" download>保存当前底景 ↓</a></div>
+<div class="notes">
+  <section><h2>试一试</h2><p>播放一段 12 秒的进度演示。拖动滑杆，观察轨道在透镜内的偏折。按住时透镜会变化，方向键也能调节。可点选或左右拖动底部的场景名称。打开循环，可连续观察。</p></section>
+  <section><h2>怎样选材</h2><p id="hint"></p><p>AI 生成底景与静态构想。交互使用 WebGL 2，基于 Liquid Glass UI 的开源引擎。实色模式保留操作与状态。</p></section>
+</div>
+<details><summary>对照三色控件设计稿</summary><img class="ref" loading="lazy" src="kits/inspiration/glass.png" alt="三组玻璃播放键、进度、开关与分段导航的静态参考">
+  <p>静态稿探索轮廓与光泽。可操作版本用文字标明场景，另加循环状态与进度读数。请从代码取控件，底图只提供光色。</p>
+</details>
+<footer><a href="CREDITS.txt">来源、改动与许可</a></footer>
+</main>
+<script src="kits/lenses/engine.js"></script>
+<script src="kits/lenses/coast.js"></script>
+<script src="kits/lenses/amber.js"></script>
+<script src="kits/lenses/leaf.js"></script>
+<script src="glass.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Study Text Regular — demonstration web subset only. 654 code points, no guarantee of general text coverage.
+Derived from Noto Sans CJK SC, Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603.
+© 2014-2021 Adobe (http://www.adobe.com/).
+SIL Open Font License 1.1. Subset, web conversion and name changes via fontTools.
+Original SHA-256 2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b
+https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf

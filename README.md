@@ -69,6 +69,17 @@
 $untemplated-ui 帮我精修这个设置页。在 1024 × 768 的笔记本上，要能看全配置项；“检查更新”和“安装更新”仍然是两个独立动作。请用实际页面验证。
 ```
 
+### 试用离线示例
+
+在解压后的技能目录里打开 `assets/ui-parts/compare.html`，切换三种布局，观察同一份内容和选中项如何呈现。打开 `assets/studies/index.html` 浏览选材图册，或在 `assets/studies/glass.html` 中用三种背景对比清透、柔雾和实色控件。[选材指南](untemplated-ui/references/craft-library/selected-studies.md)介绍了如何单独提取和复用素材。
+
+要查找单个部件或核对素材来源与许可，可在技能目录用 Node.js 运行以下命令，无需安装 npm 依赖。
+
+```sh
+node scripts/compose-ui.cjs --find 边缘遮罩
+node scripts/compose-ui.cjs --study carousel
+```
+
 ## 模型与成本
 
 按当前任务选读本地风格资料。实测表分列输入、缓存输入、输出和模型响应次数，可用于比较本轮两组的用量。
@@ -148,6 +159,7 @@ $untemplated-ui 帮我精修这个设置页。在 1024 × 768 的笔记本上，
 |---|---|
 | 加载技能 | 支持 Agent Skills 的宿主，安装目录见「快速开始」 |
 | 源码检查 | Python |
+| 按需检索与导出素材 | Node.js |
 | 几何与交互检查 | 真实浏览器 |
 
 ## 项目结构
@@ -156,12 +168,18 @@ $untemplated-ui 帮我精修这个设置页。在 1024 × 768 的笔记本上，
 untemplated-ui/
 ├── SKILL.md
 ├── agents/openai.yaml
-├── assets/review-template.md
+├── assets/
+│   ├── review-template.md
+│   ├── ui-parts/
+│   └── studies/
 ├── preferences/user-defaults.md
 ├── references/
 │   ├── craft-library/
 │   └── stylekit/
 └── scripts/
+    ├── compose-ui.cjs
+    ├── materials.cjs
+    ├── studies.cjs
     ├── score-style-source.py
     └── inspect-style-roles.js
 ```
@@ -186,7 +204,7 @@ python untemplated-ui/scripts/score-style-source.py --html index.html --check-ae
 
 ## 许可证
 
-内置 StyleKit 素材来自 [AnxForever/stylekit](https://github.com/AnxForever/stylekit)，依 MIT 许可分发，版权归属为 Copyright (c) 2026 AnxForever。分发这些素材时请随附 [StyleKit 许可全文](untemplated-ui/references/stylekit/NOTICE.md)。Untemplated UI 本体采用 [MIT 许可证](LICENSE)。Liquid Glass 随包组件、运行依赖和字体的授权见[第三方许可声明](untemplated-ui/assets/liquid-glass-notices.txt)。第三方名称和标志归各自权利人所有。
+内置 StyleKit 素材来自 [AnxForever/stylekit](https://github.com/AnxForever/stylekit)，依 MIT 许可分发，版权归属为 Copyright (c) 2026 AnxForever。分发这些素材时请随附 [StyleKit 许可全文](untemplated-ui/references/stylekit/NOTICE.md)。Untemplated UI 本体采用 [MIT 许可证](LICENSE)。Liquid Glass 随包组件、运行依赖和字体的授权见[第三方许可声明](untemplated-ui/assets/liquid-glass-notices.txt)。选材图册和三景玻璃中各项素材的来源、改动和许可见[选材声明](untemplated-ui/assets/studies/CREDITS.txt)。第三方名称和标志归各自权利人所有。
 
 <a id="sponsor"></a>
 

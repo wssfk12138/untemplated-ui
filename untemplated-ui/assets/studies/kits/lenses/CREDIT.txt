@@ -1,0 +1,3 @@
+Three AI-generated wallpapers. Liquid Glass UI engine by Bilal Abdullah Gürşen, MIT. Engine built from the included upstream engine.ts without shader changes. Layout, tint, event handling and controls are local adaptations for the web. No Apple assets or native Apple runtime.
+https://github.com/bilalgursen/liquid-glass/tree/476bd84cf60d344ce76c76625bfde2ece43bfe4b
+See the bundled assets/liquid-glass-source.zip in the skill for the upstream source.

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>界面样张 · UI 素材图册</title>
+<link rel="stylesheet" href="kits/easing/ease.css">
+<link rel="stylesheet" href="kits/easing/shadows.css">
+<link rel="stylesheet" href="kits/bars/charts.css">
+<link rel="stylesheet" href="shelf.css">
+</head>
+<body>
+<main>
+<header>
+  <div><h1>界面样张<span>素材图册</span></h1></div>
+  <a href="#catalog">按用途选材 ↓</a>
+</header>
+<nav aria-label="选择互动样张">
+  <button data-panel="shore" aria-pressed="true">像素手记</button>
+  <button data-panel="oil" aria-pressed="false">油画导览</button>
+  <button data-panel="paper" aria-pressed="false">纸上批注</button>
+  <button data-panel="desk" aria-pressed="false">观测台</button>
+</nav>
+<section id="shore" class="panel">
+  <div class="specimen notebook">
+    <div class="cover">
+      <img src="kits/inspiration/pixel.png" alt="白鹭站在长满野花的海崖，灯塔遥望朝阳">
+    </div>
+    <div class="journal">
+      <div class="row"><span id="folio">01 / 03</span><button id="bookmark" aria-pressed="false"><img src="kits/bits/bookmark.svg" alt=""><span>收藏</span></button></div>
+      <div aria-live="polite"><h2 id="place">白鹭与潮汐</h2><p id="entry">日出前十分钟，白鹭从背风的礁石上起飞。沿着崖边向东走，第一束光越过了灯塔。</p></div>
+      <div class="turn">
+        <button id="prevNote" aria-label="上一篇"><img src="kits/bits/chevron-left.svg" alt=""></button>
+        <progress aria-label="阅读进度" max="3" value="1"></progress>
+        <button id="nextNote">下一篇 <img src="kits/bits/chevron-right.svg" alt=""></button>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <h2>把像素留在轮廓上</h2>
+    <p>翻页时，标题、页码和按钮遵循同一像素网格。正文回到清晰的无衬线字。每篇都能单独收藏，刷新后重置。</p>
+    <p class="source">方舟像素 12px 的两倍字号 · Pixelarticons 免费图标 · 自绘网页按钮</p>
+    <button class="link" data-board="pixel">查看生成的控件参考图 ↗</button>
+  </aside>
+</section>
+<section id="oil" class="panel" hidden>
+  <div class="specimen museum">
+    <div id="slides" aria-label="画作，可左右滑动">
+      <div class="strip">
+        <div><img src="kits/irises/irises.jpg" alt="梵高，以蓝紫色鸢尾花铺满画面，左边有一朵白花"></div>
+        <div><img src="kits/milkmaid/milkmaid.jpg" alt="维米尔，窗边的女仆正将牛奶倒进陶盆"></div>
+      </div>
+    </div>
+    <div class="artbar">
+      <div aria-live="polite"><small id="number">01 / 02</small><h2 id="workName">鸢尾花</h2><span id="artist">梵高 · 1889</span></div>
+      <div class="arrows"><button id="prevArt" aria-label="上一幅">←</button><button id="nextArt" aria-label="下一幅">→</button></div>
+    </div>
+  </div>
+  <aside>
+    <h2>把颜色借给操作</h2>
+    <p id="look"></p><p>拖动画面或用箭头切换。作品完整呈现，控件取色后放在画框外。</p>
+    <a class="source" id="museumLink" target="_blank" rel="noreferrer">查看馆藏记录 ↗</a>
+    <button class="link" data-board="oil">查看生成的控件参考图 ↗</button>
+  </aside>
+</section>
+<section id="paper" class="panel" hidden>
+  <div class="specimen letter">
+    <div class="sheet">
+      <div id="fiber" aria-hidden="true"></div>
+      <article><small>海岸札记 &nbsp; 其一</small><h2>光落在叶脉上</h2>
+        <p>雨后的风里还有一点水汽。走近才看见，每一道细纹里都留了一小段天空。</p>
+        <p>沿着叶片的<span class="underline">背光一面<svg id="pencil" aria-hidden="true" viewBox="0 0 110 18"></svg></span>，亮处慢慢移向指尖。</p>
+        <p id="inkNote">试着从暗处看亮处。</p>
+      </article>
+    </div>
+    <div class="tune">
+      <label for="grain">纸纹 <output id="level">36%</output></label>
+      <input id="grain" type="range" min="0" max="100" value="36">
+      <button id="annotation" aria-pressed="true">隐藏批注</button>
+    </div>
+  </div>
+  <aside>
+    <h2>让纸纹退到字后</h2>
+    <p>拖动纸纹强度，先读完一段，再决定要留多少纹理。手写字体只标一条边注，正文保持原来的节奏。</p>
+    <p id="paperState" class="source" role="status">静态纸色</p>
+    <p class="source">Paper Shaders · Rough.js · 思源宋体、霞鹜文楷和 Noto Sans CJK 的演示子集</p>
+  </aside>
+</section>
+<section id="desk" hidden>
+  <div class="station">
+    <div class="stations">
+      <small>观测点 · 模拟数据</small>
+      <label for="filter">查找海岸</label>
+      <input id="filter" type="search" placeholder="输入名称" autocomplete="off">
+      <div id="choices" aria-label="观测点" role="group"></div>
+      <p role="status" id="none" hidden>没有匹配结果，请换个名称。</p>
+    </div>
+    <div class="data">
+      <div class="row"><h2 id="site">北岬</h2><button id="options">显示设置</button></div>
+      <p id="reading" aria-live="polite"></p>
+      <div id="plot" aria-hidden="true"></div>
+      <table id="bars" class="charts-css column show-data-axes show-labels" aria-label="六个时段的风速"></table>
+      <details><summary>逐时数据与统计口径</summary>
+        <p>示例为当日六次模拟采样。风速单位为米每秒。折线图显示两组读数，柱图按每小时平均风速绘制。</p>
+        <table class="values"><thead><tr><th>时间</th><th>平均风</th><th>阵风</th></tr></thead><tbody id="raw"></tbody></table>
+      </details>
+    </div>
+  </div>
+  <div class="legend"><h2>同一组数据，挑一种读法</h2><p>精确数值保存在表格。设置中可换用单系列柱图、启用确认音。小屏先选择观测点，再读趋势。此处采用原生搜索、按钮与对话框，框架源码另列。</p></div>
+</section>
+<section id="catalog">
+ <h2>按用途选材</h2><p>从任务选一项，展开看适用条件、文件和来源。标有“源码”的条目需要相应框架。原件及许可随独立素材包提供。</p>
+ <label for="kind">类别</label> <select id="kind"><option value="">全部类别</option></select>
+ <span id="count" role="status"></span>
+ <div id="items"></div>
+</section>
+<footer><a href="CREDITS.txt">来源、改动与许可</a></footer>
+</main>
+<dialog id="reference">
+ <form method="dialog"><strong>AI 生成 · 静态造型研究</strong><button>关闭</button></form>
+ <img src="kits/inspiration/pixel.png" alt="像素手记的封面、按键状态和图标" hidden>
+ <img src="kits/inspiration/oil.png" alt="油画风花瓶、颜料色播放控件、收藏按钮和书签" hidden>
+</dialog>
+<dialog id="preferences">
+ <form>
+  <h2>显示设置</h2>
+  <label for="chartType">图形</label>
+  <select id="chartType"><option value="line">平均风与阵风 · 折线</option><option value="bar">平均风 · 柱形</option></select>
+  <label class="toggle"><input id="sound" type="checkbox">确认时播放提示音</label>
+  <p>设置只在这次预览中有效。</p>
+  <div class="row"><button type="button" id="back">取消</button><button id="save">应用</button></div>
+ </form>
+</dialog>
+<audio id="chime" preload="none" src="kits/sound/confirmation_002.ogg"></audio>
+<script src="kits/carousel/embla.js"></script>
+<script src="kits/sketch/rough.js"></script>
+<script src="kits/paper-light/paper.js"></script>
+<script src="kits/wait/ring.js"></script>
+<script src="kits/line/echarts.js"></script>
+<script src="catalog.js"></script>
+<script src="shelf.js"></script>
+</body>
+</html>

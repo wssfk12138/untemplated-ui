@@ -71,6 +71,17 @@ Start a fresh Codex chat and type `$untemplated-ui`. In another host, select the
 $untemplated-ui Refine this settings page for a 1024 × 768 laptop. Keep every setting accessible and keep “Check update” and “Install update” as separate actions. Verify the result in the actual page.
 ```
 
+### Try the offline examples
+
+Open `assets/ui-parts/compare.html` inside the extracted skill to try three layouts with the same content and selection. Explore the [study guide](untemplated-ui/references/craft-library/selected-studies.md) in `assets/studies/index.html` or compare clear, frosted and solid controls in `assets/studies/glass.html`.
+
+To find a component or inspect the source and license for a study, run these commands from the skill folder with Node.js. No npm packages are required.
+
+```sh
+node scripts/compose-ui.cjs --read icon-search
+node scripts/compose-ui.cjs --study carousel
+```
+
 ## Model usage and cost
 
 References can be read selectively for each task. The benchmark table separates input, cached input, output, and response counts for this run.
@@ -150,6 +161,7 @@ These figures describe one model and one test suite. Each group reused its chat,
 |---|---|
 | Load the skill | Agent Skills hosts; see Quick start for installation paths |
 | Source checks | Python |
+| Optional component search and export | Node.js |
 | Geometry and interaction checks | A real browser |
 
 ## Repository layout
@@ -158,12 +170,18 @@ These figures describe one model and one test suite. Each group reused its chat,
 untemplated-ui/
 ├── SKILL.md
 ├── agents/openai.yaml
-├── assets/review-template.md
+├── assets/
+│   ├── review-template.md
+│   ├── ui-parts/
+│   └── studies/
 ├── preferences/user-defaults.md
 ├── references/
 │   ├── craft-library/
 │   └── stylekit/
 └── scripts/
+    ├── compose-ui.cjs
+    ├── materials.cjs
+    ├── studies.cjs
     ├── score-style-source.py
     └── inspect-style-roles.js
 ```
@@ -188,7 +206,7 @@ Thanks to [AnxForever/stylekit](https://github.com/AnxForever/stylekit) for the 
 
 ## License
 
-Bundled StyleKit materials come from [AnxForever/stylekit](https://github.com/AnxForever/stylekit) and are distributed under the MIT License, Copyright (c) 2026 AnxForever. Include the [StyleKit notice](untemplated-ui/references/stylekit/NOTICE.md) when redistributing them. Untemplated UI is available under the [MIT License](LICENSE). The [Liquid Glass notices](untemplated-ui/assets/liquid-glass-notices.txt) cover the bundled components, runtime dependencies and fonts. Third-party names and logos belong to their respective owners.
+Bundled StyleKit materials come from [AnxForever/stylekit](https://github.com/AnxForever/stylekit) and are distributed under the MIT License, Copyright (c) 2026 AnxForever. Include the [StyleKit notice](untemplated-ui/references/stylekit/NOTICE.md) when redistributing them. Untemplated UI is available under the [MIT License](LICENSE). The [Liquid Glass notices](untemplated-ui/assets/liquid-glass-notices.txt) cover the bundled components, runtime dependencies and fonts. See the [study credits](untemplated-ui/assets/studies/CREDITS.txt) for sources, modifications and individual licenses for the gallery and glass scenes. Third-party names and logos belong to their respective owners.
 
 <a id="sponsor"></a>
 

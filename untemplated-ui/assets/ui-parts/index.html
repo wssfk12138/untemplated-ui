@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Untemplated UI · 组合素材</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f1f1ed;color:#192c2c;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(94%,1136px);margin:0 auto;padding:30px 0 42px}
+header,nav,.controls,.caption,.tail,.example{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding-bottom:21px;border-bottom:1px solid #adb9b4}
+h1{font-size:clamp(20px,3vw,28px);margin:0;font-weight:650;display:flex;align-items:center;gap:.6em}
+header svg{width:32px;height:32px}
+header span{font:italic 18px Georgia,serif}
+nav{gap:clamp(6px,2vw,28px);margin:14px 0 16px}
+button,select,a{font:inherit;color:inherit;cursor:pointer;min-height:46px}
+nav button{padding:0 2px;background:transparent;border:0;border-bottom:3px solid transparent;font-size:clamp(14px,2.8vw,18px);font-weight:500}
+nav button[aria-pressed=true]{color:#005c4d;border-color:currentColor;font-weight:700}
+nav button:hover{color:#005c4d}
+nav button:active{background:#d7e4de}
+:focus-visible{outline:3px solid #b74b23;outline-offset:2px}
+#sample{border:1px solid #bfc9c2;box-shadow:0 4px 14px #26383909}
+.caption{margin:20px 0 12px;justify-content:space-between}
+.caption strong{font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px}
+.controls label{display:flex;align-items:center;font-size:14px;gap:8px;color:#435351}
+.controls select{border-radius:5px;background:#fff;color:#162d29;border:1px solid #9ea9a6;padding:0 12px;font-size:15px}
+.controls select:disabled{opacity:1;cursor:default;background:#e1e6e2}
+.tail{margin-top:14px;justify-content:space-between;padding-block:16px;border-top:1px solid #c4cdc9}
+.tail p{margin:0;font-size:15px;color:#405651;max-width:46em}
+.tail a{padding:11px 22px;display:flex;align-items:center;gap:10px;background:#164d45;color:white;border-radius:6px;text-decoration:none;font-weight:600;font-size:15px}
+.tail a:hover{background:#186856}
+.tail a:active{background:#0f3730}
+details{color:#445652}
+.samples{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;color:#405651;margin:0 0 12px}
+.samples select{max-width:100%;min-width:0;padding:0 8px;background:white;border:1px solid #9ea9a6;border-radius:4px}
+.samples a,.related{display:inline-flex;align-items:center;color:#005c4d;text-underline-offset:.25em}
+.related{margin-top:14px;flex-wrap:wrap}
+summary{cursor:pointer;font-size:14px;padding:10px 0}
+code{display:block;overflow-wrap:anywhere;background:#e3e9e4;padding:12px;font:14px/1.6 Consolas,monospace}
+@media(max-width:630px){
+ main{padding-top:14px;width:94%}header{padding-bottom:12px}
+ header span{font-size:15px}
+ nav{display:grid;grid-template-columns:repeat(4,1fr);margin:5px 0 10px;gap:2px}
+ nav button{min-width:0;padding:0}
+ .caption{margin-top:14px;font-size:15px}
+ .controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:100%}
+ .controls label{min-width:0;align-items:stretch;flex-direction:column;gap:4px}
+ .controls select{font-size:14px;padding:0 2px;min-width:0}
+ .tail a{justify-content:center;width:100%}
+}
+</style>
+<script src="./parts.js"></script>
+</head>
+<body>
+<main>
+<header><h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 1h14v14H1zm16 16h14v14H17z" fill="#115b4d"/><circle cx="24" cy="8" r="7" fill="#cb5a31"/><path d="M1 31V17l14 14Z" fill="#115b4d"/></svg>组合素材</h1><span lang="en">Untemplated UI</span></header>
+<nav aria-label="选择使用场景"></nav>
+<div class="samples" hidden>
+<label for="source">换一组读数</label>
+<select id="source">
+<option value="default">港口潮位 · 固定间隔</option>
+<option value="kiln">窑温 · 双列与缺测</option>
+<option value="sensor">位移 · 正负小数</option>
+<option value="single">酸度 · 单点</option>
+<option value="empty">水量 · 暂无数据</option>
+</select>
+<a id="json" download hidden>下载这组数据 ↓</a>
+</div>
+<div id="sample"></div>
+<div class="caption"><strong id="purpose"></strong>
+  <div class="controls">
+    <label>动作<select id="action"></select></label>
+    <label>表面<select id="surface"></select></label>
+    <label>主题<select id="tone"></select></label>
+  </div>
+</div>
+<div class="tail"><p id="why"></p><a id="save" download>下载当前示例 ↓</a></div>
+<details><summary>在项目里复用</summary><p>在技能目录中运行下面的命令。需要嵌入页面时，加上 <b>--fragment</b>。导出包含所选组合的样例初始数据，使用时替换内容并接入真实状态。</p><code></code></details>
+<a class="related" href="compare.html">同一任务换三种排法，试试选版画和演出 →</a>
+</main>
+<script>
+'use strict';
+const kit=window.UIParts;
+const find=s=>document.querySelector(s);
+const sample=find('#sample'),save=find('#save');
+const dataSets={
+  kiln:{title:'陶窑温度',unit:'°C',times:[480,525,540,565,588,650,715,745],series:[
+    {name:'上层',values:[160,325,481,682,null,935,1050,1104]},
+    {name:'下层',values:[148,310,455,623,721,890,null,1064]}]},
+  sensor:{title:'桥面位移',unit:'mm',first:480,interval:15,values:[.012,.01,-.006,-.002,null,.005,.017]},
+  single:{title:'发酵液酸度',unit:'pH',first:520,values:[4.23]},
+  empty:{title:'入库水量',unit:'m³',values:[]}
+};
+const choice=find('#source'),json=find('#json');
+let current,url,dataUrl;
+choice.onchange=()=>show(current);
+for(const [id,r] of Object.entries(kit.recipes)){
+  const button=document.createElement('button');button.textContent=r.title;button.dataset.view=id;
+  button.onclick=()=>{
+    if(current?.view===id) return;
+    show({view:id});
+    history.replaceState(null,'','#'+id);
+  };
+  find('nav').append(button);
+}
+function show(opts){
+  current=kit.select(opts);
+  const {view,surface,action,tone}=current;
+  const recipe=kit.recipes[view];
+  for(const button of document.querySelectorAll('nav button')) button.setAttribute('aria-pressed',button.dataset.view===view);
+  for(const [id,keys] of [['action',recipe.actions],['surface',recipe.surfaces],['tone',['day','night']]]){
+    const box=find('#'+id);
+    if (box.dataset.keys!==keys.join()) {
+      box.dataset.keys=keys.join();
+      box.replaceChildren(...keys.map(k=>new Option(kit.labels[k],k)));
+      box.disabled=keys.length===1;
+      box.onchange=()=>show({...current,[id]:box.value});
+    }
+    box.value=current[id];
+  }
+  find('.samples').hidden=view!=='tide';
+  const data=view==='tide'?dataSets[choice.value]:undefined;
+  const payload={...current,data};
+  kit.mount(sample,payload);
+  if(dataUrl) URL.revokeObjectURL(dataUrl);
+  json.hidden=!data;
+  if(data){
+    json.download=choice.value+'.json';
+    dataUrl=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    json.href=dataUrl;
+  }else json.removeAttribute('href');
+  find('#purpose').textContent=recipe.purpose;
+  find('#why').textContent=(data?'换用你自己的 JSON 文件时，保留共用单位。等距采样写间隔，非等距写时点，缺测用 null。':recipe.reason)+(surface==='lens'?' 当前玻璃为 CSS 近似。':'');
+  if(url) URL.revokeObjectURL(url);
+  url=URL.createObjectURL(new Blob([kit.compose(payload)],{type:'text/html;charset=utf-8'}));
+  save.href=url;save.download=`${data?choice.value:view}-${action}-${surface}-${tone}.html`;
+  find('code').textContent=`node scripts/compose-ui.cjs --view ${view} --action ${action} --surface ${surface} --tone ${tone}${data?' --data '+json.download:''} --output ${save.download}`;
+}
+function fromHash(){
+  const name=location.hash.slice(1);
+  show({view:Object.hasOwn(kit.recipes,name)?name:'plate'});
+}
+window.addEventListener('hashchange',fromHash);
+fromHash();
+</script>
+</body>
+</html>

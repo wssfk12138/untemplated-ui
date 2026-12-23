@@ -4,16 +4,56 @@
 
 ---
 
+## 快速找一件素材
+
+`node scripts/compose-ui.cjs --find 横滑`（支持空格多词如 `--find 边缘 遮罩` 及中文连写复合词如 `--find 边缘遮罩`、`--find 侧边栏`）按题名和正文查找，优先显示同名项，正文提及会单独标注，最多列八条。用 `--read motion-1` 只取该项。可换成“筛选”“精读”“夜间”等具体词，或直接传编号。`icon-search` 取图标，`P01`、`T02` 取一组配色或字体，`M4`、`K1`、`L3`、`C-C`、`filter-chip` 取表面、容器、动作或复合控件，`A1`、`ia-1`、`layout-6`、`detail-5` 取应用骨架、去重红线、领域结构或操作细节。命中说明文档里有这个词，仍要看任务是否适合。
+
+## 可提取的素材与控件
+
+[按任务选择素材并查看组合边界](selected-studies.md) · [四组互动样张](../../assets/studies/index.html) · [液态玻璃三景](../../assets/studies/glass.html)。`node scripts/compose-ui.cjs --studies 像素` 查选材，`--study bits` 看限制，`--take bits --output ./bits` 导出图标与许可。源文件与运行示例分开验收。
+
+## 按任务取用运行样例
+
+[离线预览](../../assets/ui-parts/index.html)可切换搭配并下载单文件。项目已有组件时，借用交互或排法即可。命令在技能根目录运行，无需安装包。先列短清单，命中后只导出所需组合；无需把整个素材库载入上下文。
+
+```sh
+node scripts/compose-ui.cjs --list
+node scripts/compose-ui.cjs --describe tide
+node scripts/compose-ui.cjs --assess time --surface lens
+node scripts/compose-ui.cjs --view tide --data readings.json --output readings.html
+```
+
+| 关系与载体 | 可换动作 | 可换表面 | 迁移时看什么 |
+| --- | --- | --- | --- |
+| 形态和注释 `plate` | 具名选择 `pick`、步进 `step` | 纸面细线 `ink`、实色分层 `matte` | 原创矢量图、轮廓和局部纹理。同一结构换成器材图谱时，换掉叶脉、图注和尺度。 |
+| 共同刻度 `tide` | 定位 `scrub`、步进 | 实色、纸面 | 时点、读数、单位、极值和游标共同更新。换数据时重算范围、刻度和摘要，不暗示采样点之间有实测值。 |
+| 图像比较 `coast` | 步进、具名选择、定位 | 局部玻璃 `lens`、实色 | 先看裁切、动作和持续可读性。玻璃是 CSS 近似，需真实折射时查[官方组件移植](../liquid-glass-ui-samples.md)。 |
+| 重复核对 `queue` | 搜索与状态交集 `filter` | 实色、纸面 | 按稳定标识改状态、保留条件、焦点与撤销。换成业务数据时接上持久化和权限。 |
+
+**先判关系。** `--assess` 接受 `form`（形态）、`time`（时序）、`scene`（取景）、`state`（状态）。看返回理由和退路。允许表示有现成路径。有条件表示须补查背景、可读性或另做局部。不建议时优先沿用原组件。禁止只约束当前实现或已知不可读的组合。例子里没有层级依赖图、自由标注或地理路径，这些需求可独立构图，只借颜色、图标或手势。`--view` 严格校验演示能导出的组合，不保证业务适用。
+
+**换数据。** 上面的 `readings.json` 可在[读数预览](../../assets/ui-parts/index.html#tide)切换数据后下载。也可保存下面一行。`times` 是从起点算起的严格递增分钟数。按日内时间展示时以午夜为起点。等间隔可改用 `first` 与 `interval`，默认 0 和 60。单列直接写 `values`。空数组表示没有记录，`null` 表示该时点缺测。`decimals` 只补零，不抹去有效位。
+
+```json
+{"title":"棚内温度","unit":"°C","times":[480,505,590],"series":[{"name":"东侧","values":[-2.4,null,0.6]},{"name":"西侧","values":[-1.2,0,1.8]}]}
+```
+
+- `--part model` 仅取时序校验与坐标换算。宿主已加载 `assets/ui-parts/parts.js` 时，用 `UIParts.mount(container,{view:'tide',data})` 更新。刷新时按同一时刻找回读数，若时刻消失则定位首个有效样本。图上按实际时间，滑杆按样本序号。不在同轴混单位，不把线段当实测。时间过密时另做缩放或分段，在需要读出每个值时保留逐点入口。
+- 省略参数取该载体的首选项。明暗可用 `day` 或 `night`。加 `--fragment` 仅输出该组合的样式、区块与初始化脚本。默认输出到终端，指定 `--output` 只新建文件。无 Node 时直接从预览下载。导出保留示例初态，不保存演示中的私人操作。
+- **只取一个部件**。例如 `node scripts/compose-ui.cjs --view tide --part action` 只取滑块和步进函数。给容器放一个带可访问名称的 `.up-actions`，调用 `const sync = scrub(root, names, setIndex)`，用 `sync(index)` 初始化并随当前项刷新。`names` 是顺序标签，`setIndex` 负责边界与业务状态。可换成 `step` 或 `pick`。用 `--part css` 取该例样式，`--part view` 取绘制函数，`--part gesture` 取连接函数。片段是给现有代码适配的源码，完整接线看单文件。清单用同一状态源派生搜索与筛选，只拆样式或完整视图。
+- 同一载体变主题、表面或动作，保留当前对象。更换载体代表进入独立例子。内置样例以固定数据演示，接入外部文字时用 `textContent` 创建动态标签并校验颜色与数值，避免把输入传入 HTML 字符串。框架项目按生命周期绑定和清理，不在运行中用 `innerHTML` 直接注入含脚本片段。
+- 这些组合限制只管这套样例。新题先确定数据和意图，再定载体与动作，最后才选材质、主题与运动。上游约束改变时重新选相关下游项。出现冲突，先保语义和命中，再减装饰或换实色，最后才换布局。不要把演示外壳、虚构数据与题外功能搬进成品。
+
 ## 一、 六维正交原子词库（有限小单位 → 层层组合）
 
 | 语素维度 | 核心小单位（可独立替换） | 按需读取入口 |
 | --- | --- | --- |
-| **1. 空间拓扑、Apple HIG 架构与领域器物**<br>*(Layout, Apple HIG & Bespoke Carrier)* | `A1–A5` Apple HIG 应用宏观骨架 & IA 去重四红线（**单方案与多方案应用设计/重设计均必先读**）+ `T1–T6` 空间拓扑（主从分栏 / 顶带+手风琴 / 桌面纸页+边注 / 非对称 Bento / 沉浸单画布+浮岛 / 双轴轨道）× 8 类去卡片化器物 | [Apple HIG 应用宏观布局拓扑与 IA 去重](app-layout-and-ia-archetypes.md) · [八大领域去卡片化器物库](bespoke-domain-instruments.md) · [反定式与正交发散矩阵](anti-collapse-and-divergence.md) |
+| **1. 空间拓扑、Apple HIG 架构与领域器物**<br>*(Layout, Apple HIG & Bespoke Carrier)* | `A1–A5` Apple HIG 应用宏观骨架 & IA 去重四红线（导航重设时查）+ `T1–T6` 空间拓扑（主从分栏 / 顶带+手风琴 / 桌面纸页+边注 / 非对称 Bento / 沉浸单画布+浮岛 / 双轴轨道）× 8 类去卡片化器物 | [Apple HIG 应用宏观布局拓扑与 IA 去重](app-layout-and-ia-archetypes.md) · [八大领域去卡片化器物库](bespoke-domain-instruments.md) · [反定式与正交发散矩阵](anti-collapse-and-divergence.md) |
 | **2. 表面材质与容器形态**<br>*(Surface & Container)* | `M1` 纸感平铺 · `M2` 三层软阶梯 · `M3` 1px 细线微格 · `M4` 受控微透玻璃（默认顶栏或浮窗） · `M5` 暗色微高光 · `M6` 竖纹折射玻璃（仅局部焦点） · `M7` 光学边缘折射玻璃（仅有底纹的浮岛/胶囊）；容器 `K1` 无框分割行 · `K2` 内嵌分组块 · `K3` 实体纸页 · `K4` 轻量卡；复合控件 `C-A–C-C`（连体胶囊组 / 触感透镜开关 / 无色差边缘遮罩） | [表面材质、极简图标与按钮降噪原子库](surface-icon-and-control-primitives.md) |
-| **3. 色彩极性与领域色板**<br>*(Chromatic Voice)* | `P01–P12` 12 套通过 WCAG 2.2 AA 实测的非俗套色板 + 柔和语义状态色（告别千篇一律暖米鼠尾草绿与“夜航”深蓝青） | [12 套领域色板与 6 套锁死字阶](chromatic-and-type-systems.md) |
-| **4. 排印字体与字阶锁**<br>*(Typography & Scale)* | `T01–T06` 离线字体栈 × 2 档 `:root` 5 级锁死字号变量（最小档 `--fs-xs >= 12px`）× `tabular-nums` | [12 套领域色板与 6 套锁死字阶](chromatic-and-type-systems.md) |
-| **5. 图标、按钮与任务加速器**<br>*(Icons, Actions & Accelerators)* | **L1–L4 交互降噪矩阵**（零歧义纯图标+隐形大热区 / 手势替翻页 / 2–4 字短词 / 直接操纵）+ 28 个统一 `24×24` 离线极简 SVG 图标 + 20 款提效加速器 | [表面材质、极简图标与按钮降噪原子库](surface-icon-and-control-primitives.md) · [20 款任务加速器与微工艺](micro-accelerators-and-details.md) |
-| **6. 物理动效与触屏手势**<br>*(Motion & Gesture Physics)* | 4 档曲线（效果过渡无过冲 / 干脆入场 / `linear()` 临界阻尼弹簧 / 微过冲触感弹簧）+ **15 套 60fps 配方**（跟手横滑状态机、轻方向切卡、等高 `1em` 声波、SVG 路径微动效、Grid `0fr->1fr` 折叠、锚定弹层、Vaul 景深抽屉、NumberFlow 数字滚轮、Sonner 堆叠 Toast、Hold 长按确认、异步按钮原位三态、轨道滑动确认、触发器原位展开微面板、**液态玻璃黏滞流体与 Fluid/Quick 双节奏**与低动效去位移保加载呼吸降级） | [物理动效与触屏手势原子配方库](motion-and-gesture-recipes.md) |
+| **3. 色彩极性与领域色板**<br>*(Chromatic Voice)* | `P01–P12` 12 套色板，按文字角色和实际底板复核，P01 与 P07 的强调小字另选色 | [色彩与中英混排](chromatic-and-type-systems.md) |
+| **4. 排印与字阶**<br>*(Typography & Scale)* | `T01–T06` 本地字体回退、工具与长文两种可调字阶、数字对齐 | [色彩与中英混排](chromatic-and-type-systems.md) |
+| **5. 图标、按钮与任务加速器**<br>*(Icons, Actions & Accelerators)* | **L1–L4 交互降噪矩阵**（语境明确的图标 / 手势与点按 / 业务短词 / 直接操纵）+ 28 个统一 `24×24` 离线极简 SVG 图标 + 20 款提效加速器 | [表面材质、极简图标与按钮降噪原子库](surface-icon-and-control-primitives.md) · [20 款任务加速器与微工艺](micro-accelerators-and-details.md) |
+| **6. 物理动效与触屏手势**<br>*(Motion & Gesture Physics)* | 4 档曲线（效果过渡无过冲 / 干脆入场 / `linear()` 临界阻尼弹簧 / 微过冲触感弹簧）+ **15 套动效配方**（跟手横滑状态机、轻方向切卡、等高 `1em` 声波、SVG 路径微动效、Grid `0fr->1fr` 折叠、锚定弹层、Vaul 景深抽屉、NumberFlow 数字滚轮、Sonner 堆叠 Toast、Hold 长按确认、异步按钮原位三态、轨道滑动确认、触发器原位展开微面板、**液态玻璃黏滞流体与 Fluid/Quick 双节奏**与低动效去位移保加载呼吸降级） | [物理动效与触屏手势原子配方库](motion-and-gesture-recipes.md) |
 
 > 需要具体色值时，按[领域色板与排印](chromatic-and-type-systems.md)定位 P01–P12。先确定明暗、强调与状态的角色，再挑接近的样例。
 
@@ -26,8 +66,8 @@
 按本次实际采用的维度检查搭配。
 
 1. **材质与分层**。纸面和细线表格优先用留白与分隔表示层次。实色容器避免边框与浓影争抢注意力。微透或折射要有可见底纹，透明内容区与背景例外按[参考与材质](../reference-and-material.md)处理。
-2. **排印 × 动效气质对齐律**：精密效率/数据工具（`T01/T03/T04`）配干脆零过冲过渡（`--ease-snappy` / `--ease-spring-smooth`）；纸本阅读与灵感库（`T02/T05`）配轻盈短距方向过渡；触屏卡片与抽屉直接操纵配跟手物理跟随 + 速度/阈值判别 + 橡皮筋阻尼（`--ease-spring-tactile`）。绝不给严肃账单或台账加 Q 弹卡通动画。
-3. **密度 × 交互载体守恒律**：高密巡检/对账/多条目工具优先 `K1` 无框分割行 + `L1` 纯图标动作（视觉紧凑、热区隐形扩至 `>=36–40px`）；移动端与平板连续流式阅读用 `L2` 跟手横滑 + 轻量页码 + 目录直达替代笨重的底部“上一条/下一条”文本大按钮；同一操作区最多 1 个实心主按钮，有业务语义区分的核心动作走 `L3` 保留 2–4 字短词。
+2. **一致与变化**。固定字体角色、语义色、边缘光源、单位和选中标记。辨识度来自对象的证据，如轮廓、共同刻度、材质细节。保留一处能解释内容的差异，别让每层同时变化。精密工具收短反馈，连续阅读用方向线索，直接操纵与手指同步。
+3. **动作与密度**。先走高频路径再定详略。紧凑工具可用图标，含义不明或后果重时保留文字；手势有可点替代。控件过密先减外框，再分层低频操作。若每处理一项都要重开菜单、重新找对象或远距离往返，恢复就近入口。见[输入与观察](attention-and-input.md)。
 4. **重心与阅读顺序**。让核心对象先被识别，对照任务保留关联双中心。多方案按[比较目标](anti-collapse-and-divergence.md#先确定用户要比较什么)组织差异。
 
 ---

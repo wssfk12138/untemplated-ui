@@ -63,7 +63,7 @@ globalThis.inspectStyleRoles = function inspectStyleRoles(checks) {
     const row = { ...check, status: "unverified", actual: null, normalizedExpected: null };
     if (!supported.has(check.property)) return { ...row, reason: "unsupported-property" };
     if (/var\(|currentcolor|inherit|initial|unset|revert/i.test(check.expected)) return { ...row, reason: "expected-needs-independent-literal" };
-    if (sizeOnlyProps.has(check.property) && !/^(?:0|\d+(?:\.\d+)?(?:px|rem))$/.test(check.expected.trim())) {
+    if (sizeOnlyProps.has(check.property) && !/^(?:0|(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem))$/.test(check.expected.trim())) {
       return { ...row, reason: "expected-size-must-be-px-or-rem" };
     }
     if (!CSS.supports(check.property, check.expected)) return { ...row, reason: "invalid-expected" };
@@ -92,6 +92,10 @@ globalThis.inspectStyleRoles = function inspectStyleRoles(checks) {
     const shadow = host.attachShadow({ mode: "closed" });
     const probe = document.createElement("div");
     probe.style.cssText = "all:initial!important";
+    if (check.property !== "font-size") {
+      probe.style.setProperty("font-size", style.fontSize, "important");
+      probe.style.setProperty("font-family", style.fontFamily, "important");
+    }
     probe.style.setProperty(check.property, check.expected, "important");
     shadow.append(probe);
     try { document.documentElement.append(host); row.normalizedExpected = getComputedStyle(probe).getPropertyValue(check.property).trim(); } finally { host.remove(); }
@@ -221,17 +225,42 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
     }
   }
 
-  // 4. Tabular numerals check on visible numeric text nodes
+  // 4. Tabular numerals check on visible numeric text nodes (including mixed inline markup)
+  const skipTextAuditSel = 'script, style, noscript, template, svg, canvas, [aria-hidden="true"], .sr-only, .visually-hidden';
+  const directText = el => Array.from(el.childNodes)
+    .filter(n => n.nodeType === Node.TEXT_NODE)
+    .map(n => n.nodeValue || "")
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const isScreenReaderOnly = (el, style, rect) => {
+    const cls = typeof el.className === "string" ? el.className : "";
+    if (/\b(?:sr-only|visually-hidden)\b/i.test(cls)) return true;
+    const isTinyAbs = (style.position === "absolute" || style.position === "fixed") && rect.width <= 2 && rect.height <= 2;
+    const isClippedHide = style.clip !== "auto" || (style.clipPath && style.clipPath !== "none") || style.overflowX === "hidden" || style.overflowY === "hidden";
+    return isTinyAbs && isClippedHide;
+  };
+  const numericMetricRe = /[¥$€]\s*\d|\d+(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|(?<![/\d])(?!19\d\d\s*\/|20\d\d\s*\/)\d{1,3}\s*\/\s*(?!19\d\d\b|20\d\d\b)\d{1,3}(?![/\d])/;
+  const compactCurrencyRe = /^[¥$€]\s*\d[\d,.]*$/;
   const missingTabularNums = [];
   for (const el of allVisible) {
-    if (el.children.length > 0) continue;
-    const text = (el.textContent || "").trim();
-    if (!text || !/[¥$€]\s*\d|\d+(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|\b\d+\s*\/\s*\d+\b/.test(text)) continue;
+    if (el.closest(skipTextAuditSel)) continue;
+    const dText = directText(el);
+    if (!dText) continue;
+    let sampleCandidate = "";
+    if (numericMetricRe.test(dText)) {
+      sampleCandidate = dText;
+    } else if (el.children.length > 0 && el.children.length <= 3 && /\d/.test(dText)) {
+      const compact = (el.textContent || "").trim().replace(/\s+/g, " ");
+      if (compactCurrencyRe.test(compact)) sampleCandidate = compact;
+    }
+    if (!sampleCandidate) continue;
     const style = getComputedStyle(el);
+    if (isScreenReaderOnly(el, style, el.getBoundingClientRect())) continue;
     if (!style.fontVariantNumeric.includes("tabular-nums") && !style.fontFamily.toLowerCase().includes("mono")) {
       missingTabularNums.push({
         element: tagDesc(el),
-        sampleText: text.slice(0, 32),
+        sampleText: sampleCandidate.slice(0, 32),
         fontVariantNumeric: style.fontVariantNumeric,
       });
     }
@@ -241,13 +270,6 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
   const subMinimumTextIssues = [];
   const undersizedTargetIssues = [];
   const clippedOverflowIssues = [];
-  const isScreenReaderOnly = (el, style, rect) => {
-    const cls = typeof el.className === "string" ? el.className : "";
-    if (/\b(?:sr-only|visually-hidden)\b/i.test(cls)) return true;
-    const isTinyAbs = (style.position === "absolute" || style.position === "fixed") && rect.width <= 2 && rect.height <= 2;
-    const isClippedHide = style.clip !== "auto" || (style.clipPath && style.clipPath !== "none") || style.overflowX === "hidden" || style.overflowY === "hidden";
-    return isTinyAbs && isClippedHide;
-  };
   let selectMeasureHost = null;
   let selectMeasureProbe = null;
   const measureSelectTextWidth = (text, style) => {
@@ -276,8 +298,8 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
       const style = getComputedStyle(el);
       const rect = el.getBoundingClientRect();
       if (isScreenReaderOnly(el, style, rect)) continue;
-      if (el.children.length === 0) {
-        const text = (el.textContent || "").trim();
+      if (!el.closest(skipTextAuditSel)) {
+        const text = directText(el);
         if (text) {
           const fontSize = parseFloat(style.fontSize);
           if (fontSize > 0 && fontSize < 11) {
@@ -481,6 +503,21 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
     if (!isInvisible || !/^(static|relative|sticky)$/.test(style.position)) continue;
     const rect = el.getBoundingClientRect();
     if (rect.height >= 24 && rect.width >= 24) {
+      const parent = el.parentElement;
+      if (
+        style.visibility === "hidden" &&
+        el.getAttribute("aria-hidden") === "true" &&
+        parent &&
+        /^(grid|inline-grid)$/.test(getComputedStyle(parent).display) &&
+        Array.from(parent.children).some(sib => {
+          if (sib === el || !isVisible(sib)) return false;
+          const sr = sib.getBoundingClientRect();
+          return Math.min(rect.right, sr.right) > Math.max(rect.left, sr.left) + 1 &&
+                 Math.min(rect.bottom, sr.bottom) > Math.max(rect.top, sr.top) + 1;
+        })
+      ) {
+        continue;
+      }
       invisibleFlowSpaceIssues.push({
         element: tagDesc(el),
         position: style.position,
@@ -498,6 +535,23 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
     (cs.backdropFilter && cs.backdropFilter !== "none") ||
     /\b(paint|layout|strict|content)\b/.test(cs.contain || "") ||
     /\b(transform|perspective|filter|backdrop-filter)\b/.test(cs.willChange || "");
+  // A clipped absolute drawing may scroll into view. Keep the finding and expose
+  // the nearest usable scroll context on each axis for an actual follow-up.
+  const floatScroll = (el, axis, viewportFixed) => {
+    if (viewportFixed) return null;
+    const y = axis === 'y';
+    for (let cur = el.parentElement; cur; cur = cur.parentElement) {
+      const cs = getComputedStyle(cur);
+      const overflow = y ? cs.overflowY : cs.overflowX;
+      const extent = y ? cur.scrollHeight - cur.clientHeight : cur.scrollWidth - cur.clientWidth;
+      const doc = cur === document.scrollingElement;
+      if (extent > 1 && (/^(auto|scroll)$/.test(overflow) || (doc && overflow === 'visible'))) {
+        return {element: tagDesc(cur), id: cur.id || null, offset: y ? cur.scrollTop : cur.scrollLeft, extent};
+      }
+      if (cs.position === 'fixed') break;
+    }
+    return null;
+  };
   const viewportClippedFloats = [];
   for (const el of allVisible) {
     const style = getComputedStyle(el);
@@ -540,8 +594,14 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
     if (rect.right > innerWidth + 1) clippedEdges.push("right");
     if (rect.bottom > innerHeight + 1) clippedEdges.push("bottom");
     if (clippedEdges.length) {
+      const viewportFixed = style.position === 'fixed' && !fixedCB;
       viewportClippedFloats.push({
         element: tagDesc(el),
+        id: el.id || null,
+        scrollContext: {
+          x: floatScroll(el, 'x', viewportFixed),
+          y: floatScroll(el, 'y', viewportFixed),
+        },
         position: style.position,
         clippedEdges,
         rect: {
@@ -627,7 +687,7 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
       style.scrollbarWidth !== "thin"
     ) {
       const sbWidth = el.offsetWidth - el.clientWidth - (parseFloat(style.borderLeftWidth) || 0) - (parseFloat(style.borderRightWidth) || 0);
-      if (sbWidth >= 6) {
+      if (sbWidth >= 10) {
         exposedTouchScrollbarIssues.push({
           axis: "y",
           element: tagDesc(el),
@@ -646,7 +706,7 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
   // as review candidates, separate from the existing container overflow checks.
   function inspectText() {
     const ranges = [];
-    const samples = { textOverlapIssues: [], textContrastIssues: [], ellipsisReview: [], occlusionIssues: [] };
+    const samples = { criticalClipIssues: [], textOverlapIssues: [], textContrastIssues: [], ellipsisReview: [], occlusionIssues: [] };
     const totals = Object.fromEntries(Object.keys(samples).map(key => [key, 0]));
     const critical = new Set(options.criticalSelector ? root.querySelectorAll(options.criticalSelector) : []);
     if (options.criticalSelector && root.matches(options.criticalSelector)) critical.add(root);
@@ -654,7 +714,7 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
       state: typeof options.state === "string" ? options.state : null,
       scroll: [scrollX, scrollY],
       criticalMatches: options.criticalSelector ? critical.size : null,
-      criticalRendered: 0,
+      criticalRendered: 0, criticalTargets: [],
       textElements: 0, solidColorChecks: 0, contrastSkipped: {}, hitTests: 0,
       overlapBudgetReached: false, totals,
     };
@@ -668,9 +728,42 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
       }
     };
     const round = n => Math.round(n * 100) / 100;
-    const rgb = value => {
-      const match = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(value);
-      return match && match.slice(1).map(Number);
+    const colorCache = new Map();
+    let colorCtx;
+    const parseColor = value => {
+      if (!value) return null;
+      if (value === "transparent") return { rgb: [0, 0, 0], alpha: 0 };
+      const fast = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)$/.exec(value);
+      if (fast) {
+        const alpha = fast[4] === undefined ? 1 : Number(fast[4]);
+        return { rgb: [+fast[1], +fast[2], +fast[3]], alpha };
+      }
+      if (colorCache.has(value)) return colorCache.get(value);
+      const slashAlpha = /\/\s*([0-9.]+)(%?)\s*\)$/.exec(value);
+      if (slashAlpha) {
+        const a = Number(slashAlpha[1]) / (slashAlpha[2] ? 100 : 1);
+        if (a <= 0) { const out = { rgb: [0, 0, 0], alpha: 0 }; colorCache.set(value, out); return out; }
+        if (a < 1) { const out = { rgb: null, alpha: a }; colorCache.set(value, out); return out; }
+      }
+      if (colorCtx === undefined) {
+        const c = document.createElement("canvas");
+        c.width = c.height = 1;
+        colorCtx = c.getContext("2d", { willReadFrequently: true }) || null;
+      }
+      if (!colorCtx) return null;
+      colorCtx.clearRect(0, 0, 1, 1);
+      colorCtx.fillStyle = "rgba(0, 0, 0, 0)";
+      colorCtx.fillStyle = value;
+      if (colorCtx.fillStyle === "rgba(0, 0, 0, 0)") {
+        colorCache.set(value, null);
+        return null;
+      }
+      colorCtx.fillRect(0, 0, 1, 1);
+      const d = colorCtx.getImageData(0, 0, 1, 1).data;
+      const alpha = Math.round((d[3] / 255) * 1000) / 1000;
+      const out = { rgb: [d[0], d[1], d[2]], alpha };
+      colorCache.set(value, out);
+      return out;
     };
     const luminance = values => {
       const [r, g, b] = values.map(n => n / 255).map(n =>
@@ -680,10 +773,26 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
     const skipContrast = reason => {
       coverage.contrastSkipped[reason] = (coverage.contrastSkipped[reason] || 0) + 1;
     };
+    // A control may use an inset pseudo-element for a painted state on a larger hit box.
+    const paintedLayers = new WeakMap();
+    const paintedPseudo = node => {
+      if (!paintedLayers.has(node)) {
+        const box = node.getBoundingClientRect();
+        paintedLayers.set(node, ["::before", "::after"].some(pseudo => {
+          const s = getComputedStyle(node, pseudo);
+          return !["none", "normal"].includes(s.content) && s.display !== "none" &&
+            s.visibility === "visible" && Number(s.opacity) > 0 && s.position === "absolute" &&
+            (s.backgroundImage !== "none" || s.backgroundColor !== "rgba(0, 0, 0, 0)") &&
+            parseFloat(s.width) >= box.width * .6 && parseFloat(s.height) >= box.height * .5;
+        }));
+      }
+      return paintedLayers.get(node);
+    };
     const contrast = (el, style, info) => {
       if (el.closest(":disabled, [aria-disabled='true']")) return skipContrast("disabled");
       const color = style.webkitTextFillColor || style.color;
-      const fg = rgb(color);
+      const fgParsed = parseColor(color);
+      const fg = fgParsed && fgParsed.alpha === 1 ? fgParsed.rgb : null;
       if (!fg || style.textShadow !== "none" || parseFloat(style.webkitTextStrokeWidth) > 0) {
         return skipContrast("foreground");
       }
@@ -697,10 +806,13 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
           return skipContrast("compositing");
         }
         if (!bg) {
+          if (paintedPseudo(node)) return skipContrast("pseudoLayer");
           if (cs.backgroundImage !== "none" || cs.backgroundClip === "text") return skipContrast("image");
-          if (cs.backgroundColor === "rgba(0, 0, 0, 0)") continue;
-          bg = rgb(cs.backgroundColor);
-          if (!bg) return skipContrast("translucent");
+          const bgParsed = parseColor(cs.backgroundColor);
+          if (!bgParsed) return skipContrast("unsupportedColor");
+          if (bgParsed.alpha === 0) continue;
+          if (bgParsed.alpha < 1 || !bgParsed.rgb) return skipContrast("translucent");
+          bg = bgParsed.rgb;
         }
       }
       if (!bg) return skipContrast("unknownCanvas");
@@ -750,9 +862,30 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
             (cs.overflowX === "visible" && cs.overflowY === "visible")) continue;
         const r = a.getBoundingClientRect();
         clips.push({ x: cs.overflowX !== "visible", y: cs.overflowY !== "visible",
-          left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+          clipX: /^(hidden|clip)$/.test(cs.overflowX), clipY: /^(hidden|clip)$/.test(cs.overflowY),
+          owner: a, left: r.left, right: r.right, top: r.top, bottom: r.bottom });
       }
       const info = { element: tagDesc(el), index, critical: isCritical };
+      // Check unclipped text against hard boundaries, including fully hidden descendants.
+      // Scrollports and deliberate ellipses are handled separately. This is not a glyph-ink test.
+      if (isCritical && !shortened && nodes.length && clips.length) {
+        for (const node of nodes) {
+          range.setStart(node, node.data.search(/\S/));
+          range.setEnd(node, node.data.trimEnd().length);
+          for (const line of range.getClientRects()) {
+            if (!line.width || !line.height) continue;
+            for (const edge of clips) {
+              const x = edge.clipX ? Math.max(0, edge.left-line.left, line.right-edge.right) : 0;
+              const y = edge.clipY ? Math.max(0, edge.top-line.top, line.bottom-edge.bottom) : 0;
+              if (x > 2 || y > 2) {
+                note("criticalClipIssues", { ...info, boundary: tagDesc(edge.owner),
+                  x: round(x), y: round(y), writingMode: style.writingMode });
+                break;
+              }
+            }
+          }
+        }
+      }
       const visible = clip(rect, clips);
       if (visible.right <= visible.left || visible.bottom <= visible.top) continue;
       if (isCritical) coverage.criticalRendered++;
@@ -778,7 +911,14 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
       if ((!hasText && !isCritical && !control) || style.pointerEvents === "none" || el.closest("[inert]")) continue;
       const box = control || isCritical ? visible : ranges[start];
       const x = (box.left + box.right) / 2, y = (box.top + box.bottom) / 2;
-      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      const onScreen = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
+      if (isCritical && control && coverage.criticalTargets.length < 15) {
+        const target = onScreen ? document.elementFromPoint(x,y) : null;
+        coverage.criticalTargets.push({ ...info, x:round(x), y:round(y),
+          width:round(rect.width), height:round(rect.height),
+          centerHit: !onScreen ? null : Boolean(target && (el.contains(target) || el.labels?.[0]?.contains(target))) });
+      }
+      if (!onScreen) continue;
       coverage.hitTests++;
       const hit = document.elementFromPoint(x, y);
       if (hit && !el.contains(hit) && !hit.contains(el) && !el.labels?.[0]?.contains(hit)) {
@@ -829,3 +969,6 @@ globalThis.inspectAestheticCraft = function inspectAestheticCraft(options = {}) 
     exposedTouchScrollbarIssues: exposedTouchScrollbarIssues.slice(0, 15),
   };
 };
+
+// Keep script evaluation from returning a callable to browser automation.
+void 0;

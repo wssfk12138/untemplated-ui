@@ -1,6 +1,6 @@
 # 风格证据、三级美学评审与自动化脚本
 
-风格与美学检查要回答的是“目标页面实际呈现了什么，以及它是否达到了简约、实用、柔和的微质感标准”，而不是“源码里声明过什么变量”。通用结论边界见 [证据能证明什么](preview-and-verification.md#证据能证明什么)。
+风格检查以实际画面、任务表现和用户指定的方向为准。告警用于定位复核，条数不能代表美感或合规。通用结论边界见 [证据能证明什么](preview-and-verification.md#证据能证明什么)。
 
 ## 一、 证据分层（四层取证体系）
 
@@ -60,7 +60,7 @@ await cdp.send("Emulation.setEmulatedMedia", {
 
     python scripts/score-style-source.py --html path/to/page.html --checks checks.json --check-aesthetics
 
-脚本会输出 `aestheticAudit`（含各项微质感指标状态与具体改进建议；除对比度、圆角、间距、`tabular-nums`、`transition: all`、`100vh`、`<11px` 静态过小字号声明（`sub-minimum-font-size`）、`:root` `--fs-*` 字阶统计（单个 `clamp()` 流体变量归并为一档）、超大内联 Base64 媒体提示（`oversized-inline-data-uri`）、未点名二代高频撞名套路提示（`second-order-cliche-naming`）、高确定性装饰眉标/假图号轻提示（`decorative-chrome-noise`，已设缩写白名单）与明暗阴影分级外，还检查 HTML `hidden` 属性是否缺少 `[hidden] { display: none !important; }` 保护导致被 `display: flex/grid` 覆盖占高——已区分全局规则与 Track A 局部作用域保护如 `#scope [hidden] { display: none !important; }` 避免误报，以及跨行高亮标注 `mark` 是否缺少 `box-decoration-break: clone` 防止折行断框），帮助桌面端 Agent 在交出预览前快速消除粗糙 CSS 写法与上下文压缩遗忘。
+脚本会输出 `aestheticAudit`（含各项微质感指标状态与具体改进建议；除对比度、圆角（单圆角不报错）、2/3 层背景表面（平铺纸面 2 层也记通过）、逻辑边距 `padding-inline`/`padding-block`/`column-gap`、`tabular-nums`（排除年份斜杠日期并兼容纯等宽字体）、`transition: all`、`100vh`、`<11px` 静态过小字号声明（`sub-minimum-font-size`，折叠 `clamp()` 仅检上下界并计算纯 `px`/`rem` 的 `calc()` 表达式）、`:root` 字号变量统计（收紧 `--text-*` 仅匹配字号语义变量，单个 `clamp()` 归并为一档）、超大内联 Base64 媒体提示（`oversized-inline-data-uri`）、未点名二代高频撞名套路提示（`second-order-cliche-naming`）、高确定性装饰眉标/假图号轻提示（`decorative-chrome-noise`，已设缩写白名单）与明暗阴影分级外，还检查 HTML `hidden` 属性是否缺少 `[hidden] { display: none !important; }` 保护导致被 `display: flex/grid` 覆盖占高——已区分全局规则与 Track A 局部作用域保护如 `#scope [hidden] { display: none !important; }` 避免误报，以及跨行高亮标注 `mark` 是否缺少 `box-decoration-break: clone` 防止折行断框），帮助桌面端 Agent 在交出预览前快速消除粗糙 CSS 写法与上下文压缩遗忘。
 
 `passed`/`passedCount` 仅表示源码启发式命中，不是质量通过项。未使用的背景变量也会计入三层表面数量，不同圆角或间距可能来自无关组件，`rem` 暂按 16px 估算。先判断信号是否适用，再读取真实元素样式与画面；不得为提高命中数添加无用 tokens、强行改风格或宣称已验证美观。
 
@@ -68,26 +68,26 @@ await cdp.send("Emulation.setEmulatedMedia", {
 
 注入到已打开的浏览器页面后，提供两个全局检查函数：
 
-- **`inspectStyleRoles(checks)`**：读取指定选择器的计算后样式、可见性、视口命中与期望值匹配情况（现已扩展支持颜色、圆角、字号、字重、行高、字距、阴影、边框宽度、内边距、间距、`font-variant-numeric`、`backdrop-filter` 等全套微质感属性）：
+- **`inspectStyleRoles(checks)`**：读取指定选择器的计算后样式、可见性、视口命中与期望值匹配情况（现已扩展支持颜色、圆角、字号、字重、行高、字距、阴影、边框宽度、内边距、间距、`font-variant-numeric`、`backdrop-filter` 等全套微质感属性；支持 `.75rem` 前导点小数，归一化探针自动同步目标元素计算字号与字族，使无单位 `line-height` 与 `em` `letter-spacing` 可按真实字号精确比对）：
 
     inspectStyleRoles([{ id: "balance-num", selector: ".balance-value", property: "font-variant-numeric", expected: "tabular-nums", source: "craft-token" }])
 
 - **`inspectAestheticCraft(options)`** 在当前文档和当前状态返回以下复核线索，先确认 `rootMatched`。
   1. **圆角关系（`concentricRadiiIssues`）**：比较贴边矩形父子左上圆角与父级内边距；已自动排除 `>=999px` 胶囊、圆形徽标及非贴角元素，仍需结合实际几何复查。
   2. **操作组对齐（`actionGroupAlignmentIssues`）**：检查 flex 容器第一行候选控件（含原生按钮/链接/输入/选择/`summary` 及 `[role="button"|"tab"|"switch"]`）的高度与垂直中心（已排除“多行摘要块 + 行尾窄动作按钮”的内容行）；不覆盖所有布局和换行。
-  3. **数字等宽（`missingTabularNums`）**：通过金额、百分比、千分位、倒计时（`12:34`）与比分（`3/20`）文本筛选叶节点，检查 `tabular-nums` 或名称含 mono 的字体；不能识别所有动态值，也不能证明字体实际等宽。
+  3. **数字等宽（`missingTabularNums`）**：通过金额、百分比、千分位、倒计时（`12:34`）与比分（`3/20`，排除年份斜杠日期）文本筛选含直接文本节点及紧凑拆标签金额的可见元素，检查 `tabular-nums` 或名称含 mono 的字体；不能识别所有动态值，也不能证明字体实际等宽。
   4. **操作数量（`hickChunkingIssues`）**：只统计 flex 容器首行的候选控件，超过四项提示复查，不能识别同级语义或证明决策困难。
   5. **宽文本（`fovealMeasureIssues`）**：只筛选至少 100 字符且容器宽于 780px 的 P/ARTICLE/BLOCKQUOTE；不能等价为实际行长、70ch 或阅读疲劳，与第 4、10 项各截取前十条。
-  6. **过小文字（`subMinimumTextIssues`）**：筛选计算字号小于 `11px` 的可见非空文本叶节点（前 15 条）。
+  6. **过小文字（`subMinimumTextIssues`）**：筛选计算字号小于 `11px` 的含可见非空直接文本节点元素（含带 `<br>` 或内联图标的混合节点，排除 `.sr-only`/`aria-hidden`；前 15 条）。
   7. **过小热区（`undersizedTargetIssues`）**：筛选渲染盒小于 `24 × 24 CSS px` 的非行内交互控件（复选框/单选框会合并评估包裹它的可见 `<label>` 点击热区；前 15 条），作为 WCAG 2.5.8 复查线索（未自动计算间距例外）。
   8. **隐式溢出裁切（`clippedOverflowIssues`）**：筛选未声明 `text-overflow: ellipsis` 但 `overflow-x/y` 为 `hidden` 或 `clip` 且发生内容溢出的可见容器，以及原生单行 `<select>` 当前选中项被原生下拉箭头挤压截字（`reason: "native-select-text-clipped"`；已自动排除标记 `aria-hidden="true"` 的纯装饰/位级滚动轨道节点，前 15 条）。
   9. **同容器重名动作（`duplicateActionLabels`）**：筛选同容器或同组相邻卡片内出现多个完全相同文案的可见按钮/链接（排除纯数字分页、`nav` 及具备各自独立标题的 `>=3` 张多实体数据卡片单一详情入口，前 15 条）。
   10. **工具栏多行折行（`wrappedToolbarIssues`）**：筛选横排 `header`、`nav`、`[role="toolbar"]` 或名称含 `toolbar`/`topbar`/`header`/`tabbar` 的 flex 容器内控件发生多行折行的候选（前 10 条）。
   11. **`[hidden]` 失效覆盖（`hiddenAttributeOverrides`）**：筛选声明了 HTML `hidden` 属性但计算样式 `display` 未设为 `none` 且仍占用渲染尺寸的元素（前 15 条）。
-  12. **流内隐态占高（`invisibleFlowSpaceIssues`）**：筛选处于 `static`/`relative`/`sticky` 文档流中、`opacity: 0` 或 `visibility: hidden` 且尺寸不小于 `24 × 24 CSS px` 的占位节点（排除脱离文档流且不拦截指针或无可见子节点的浮层容器，前 15 条）。
+  12. **流内隐态占高（`invisibleFlowSpaceIssues`）**：筛选处于 `static`/`relative`/`sticky` 文档流中、`opacity: 0` 或 `visibility: hidden` 且尺寸不小于 `24 × 24 CSS px` 的占位节点（排除脱离文档流且不拦截指针或无可见子节点的浮层容器，以及与可见兄弟同处同一 CSS Grid 格且标记 `aria-hidden="true"` 的防抖宽度锁定占位；前 15 条）。
   13. **浮层视口边缘裁切（`viewportClippedFloats`）**：按 `fixed` 与 `absolute` 真实包含块区分局部裁切容器，筛选与视口相交但左/上/右/下边缘超出视口边界的浮层或气泡（前 15 条）。
   14. **侧栏/分栏夹心子面板挤压坍塌（`collapsedSubpanelIssues`）**：检测未被样式隐藏（排除 `display: none`、`[hidden]`、闭合 `<details>` 及 `max-height: 0` 手风琴）、宽度 `>=100px` 且内容高度 `scrollHeight >= 80px`，但在弹性/网格纵向抢高中可见高度被挤压至 `<36px`（含 `0px`）的子面板或滚动区（前 15 条）。
-  15. **触控容器暴露原生滚动槽（`exposedTouchScrollbarIssues`）**：同时检测高度 `<=180px` 且存在横向溢出的横向选择轨/胶囊条（`axis: "x"`），以及窄屏移动端视口（`innerWidth <= 500`）下存在纵向溢出且裸露宽原生桌面滚动槽（`>=6px`、未声明 `scrollbar-width: none`/`thin`）的内部主滚动容器（`axis: "y"`，排除 `html/body` 根滚动与表格/代码块；前 15 条）。
+  15. **触控容器暴露原生滚动槽（`exposedTouchScrollbarIssues`）**：同时检测高度 `<=180px` 且存在横向溢出的横向选择轨/胶囊条（`axis: "x"`），以及窄屏视口（`innerWidth <= 500`）下存在纵向溢出且裸露未定制宽原生滚动槽（`>=10px`、未声明 `scrollbar-width: none`/`thin`）的内部主滚动容器（`axis: "y"`，豁免 `6–8px` 细滑块与 `html/body` 根滚动、表格/代码块；前 15 条）。
 
 静态脚本另输出 `fontSizeStepsPx`、字号总跨度与数量候选，不执行相邻层级判断，也不测量韦伯阈值。规则名 `weber-type-scale`、`hickChunkingIssues`、`fovealMeasureIssues` 为兼容保留。
 
@@ -98,7 +98,9 @@ await cdp.send("Emulation.setEmulatedMedia", {
     inspectAestheticCraft({ rootSelector: "body", state: "详情已展开", criticalSelector: ".amount, .submit" })
 
 - `textOverlapIssues` 比较不同元素文字逐行渲染区域，给出相交位置和尺寸。排除隐藏内容及滚动容器裁掉的部分。标题紧排、字体留白、装饰穿插可能产生候选，结合截图核实实际字形。相同元素、不同固定层和未渲染内容需另查。
-- `textContrastIssues` 只估算可解析的实色前景与祖先实色底，按普通和大号文字分别比较。检查 `textInspection.contrastSkipped`。图片、半透明、滤镜、阴影、伪元素、兄弟覆盖、原生控件和复杂合成需在实际画面测量，不能将跳过视为通过。
+- `criticalSelector` 直接匹配重要文字元素或高频控件。`criticalClipIssues` 报告文字行框越出 hidden/clip 边界超过 2 CSS px 的候选，含竖排。行框与笔画边界不同，省略号、滚动区、画布、SVG 以及 `aria-hidden` 内的可见文字另验。用实际截图和标签边界复查坐标轴与图内读数，提供可访问的等价信息。为每个实际状态重跑，核对末字与容器。
+- `textInspection.criticalTargets` 对前 15 个进入命中检查的重要控件给出外框宽高、当前可见框中心和中心命中（屏外为 null）。据此定位操作前后跳动和遮挡，不能据此推断热区边缘、可访问名称、是否真的可点击或熟练度。仍需操作一次。
+- `textContrastIssues` 只估算可解析的不透明实色前景与祖先实色底（含 `rgb()`、`oklch()`、`color()` 等浏览器实色），按普通和大号文字分别比较。检查 `textInspection.contrastSkipped`。`pseudoLayer` 表示存在可能承载底色的大面积绝对定位伪元素，需看合成结果。图片、半透明、滤镜、阴影、伪元素、兄弟覆盖、原生控件和复杂合成需在实际画面测量，不能将跳过视为通过。
 - `ellipsisReview` 单列真实溢出的省略号容器。用实际输入方式打开完整内容，核对是否同一对象。必须常显的金额、单位、风险等以需求为准，标题悬停不能替代触屏入口。
 - `occlusionIssues` 检查当前视口内控件或文字行中心的指针命中。浮层可能有意阻挡底层。透明穿透层、边角遮挡与整页滚走不能靠中心命中判断，仍须滚动、打开菜单并实点。
 - `state` 只标记调用方已进入的状态。记录本次版本、视口与滚动位置。检查 `criticalMatches` 和 `criticalRendered`，重要对象须直接匹配。新清单各保留至多 15 条，优先显示重要项。用 `textInspection.totals` 核对总数，`overlapBudgetReached` 为真时缩小区域继续检查。索引仅在当前渲染中有效，重绘后重新定位。

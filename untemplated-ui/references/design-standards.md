@@ -73,7 +73,7 @@
 ### 5. 字阶张力与数字等宽对齐（Typographic Contrast & Tabular Numerals）
 - **问题根源**：标题与正文字号仅差 `2px`（如 `16px` 标题配 `14px` 正文），去掉说明小字后页面失去主次；或者余额、Token 计数刷新时因字符宽度不同导致左右抖动。
 - **量化规则**：
-  - **三级清晰字阶**：每个卡片或区块最多使用 3 档字号——**主指标/区块标题**（字重 `600-700`，大号数字或标题配紧凑字距 `letter-spacing: -0.02em`）、**正文/主体项**（字重 `400-500`，行高 `1.5-1.75`，深灰 `#0f172a` 而非纯黑）、**元数据/单位标签**（字号 `12px-13px`，字重 `500`，柔和次级灰 `#64748b`，绝不低于 `11px`）。
+  - **局部与整页字阶分工**：单个卡片或紧凑子块内最多使用 3 档字号（整页常规工具可用 4–5 档，含独立展示大标题的页面一般不超过 6 档）——**主指标/区块标题**（字重 `600-700`，大号数字或标题配紧凑字距 `letter-spacing: -0.02em`）、**正文/主体项**（字重 `400-500`，行高 `1.5-1.75`，深灰 `var(--text-ink)` 而非纯黑）、**元数据/单位标签**（字号 `12px-13px`，字重 `500`，柔和次级灰 `var(--text-muted)` 如 `#475569`，在 `#f1f5f9` 浅底实测 `6.79:1`，绝不低于 `11px`）。
   - **数字强制等宽**：所有金额、余额、Token 计数、题号、进度比分（`3/20`）、百分比、倒计时（`12:34`）与动态延迟读数，必须声明 `font-variant-numeric: tabular-nums`。
 
 ### 6. 状态色去刺眼化（Desaturated Semantic Tints）
@@ -117,7 +117,7 @@
 
 ## 可调整的明暗 CSS 起点
 
-以下两套 Hex 模板可服务阅读、设置、紧凑工具与看板等场景，不是四套独立风格。按项目已有变量名映射，不直接覆盖全局主题；OKLCH 是上文介绍的可选调色方法，代码没有声称 Hex 与某组 OKLCH 数字精确等价。实心强调按钮使用 text-on-accent，不能默认两个主题都配白字。阴影、透明层与状态底色在真实背景下复核。
+新建或保功能焕新优先按题材从[色彩与字体](craft-library/chromatic-and-type-systems.md)的 `P01–P12` / `G01–G03` 选色，以下两段 CSS 仅作未选领域色板时的中性变量基准，勿将默认蓝灰套作所有界面的固定皮肤。主变量名已与组合原子库（`--text-ink`、`--text-muted`、`--accent`、`--border-subtle`、`--status-*-fg`）统一，文末附旧命名兼容别名。按项目已有变量名映射，不直接覆盖全局主题；OKLCH 是上文介绍的可选调色方法，代码没有声称 Hex 与某组 OKLCH 数字精确等价。实心强调按钮使用 `--text-on-accent`，不能默认两个主题都配白字。阴影、透明层与状态底色在真实背景下复核。
 
 --padding-card 用于普通内容留白；仅在内层表面实际按 --padding-inset 等距贴边时，才用 radius-inner 的圆角计算。不能把 20px 内容内边距与 16px 外圆角当成可直接推导 10px 内圆角的同一几何关系。
 
@@ -131,22 +131,34 @@
   --bg-subtle: #f0efeb;
   --bg-elevated: rgba(255, 255, 255, 0.88);
 
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-muted: #676770;
+  --text-ink: #18181b;
+  --text-muted: #52525b;
 
-  --accent-primary: #2563eb;
+  --accent: #2563eb;
+  --accent-text: var(--accent);
   --text-on-accent: #ffffff;
-  --accent-subtle: rgba(37, 99, 235, 0.10);
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent-subtle: var(--accent-soft);
   --status-ok-bg: rgba(16, 185, 129, 0.11);
-  --status-ok-text: #065f46;
+  --status-ok-fg: #065f46;
   --status-warn-bg: rgba(245, 158, 11, 0.12);
-  --status-warn-text: #92400e;
+  --status-warn-fg: #92400e;
+  --status-warn-border: rgba(180, 83, 9, 0.35);
   --status-err-bg: rgba(239, 68, 68, 0.11);
-  --status-err-text: #b91c1c;
+  --status-err-fg: #b91c1c;
 
-  --border-hairline: 1px solid rgba(24, 24, 27, 0.07);
+  --border-subtle: rgba(24, 24, 27, 0.07);
+  --border-strong: rgba(24, 24, 27, 0.16);
   --shadow-soft: 0 1px 2px rgba(24, 24, 27, 0.03), 0 6px 20px -4px rgba(24, 24, 27, 0.05);
+
+  /* 兼容旧变量别名 */
+  --text-primary: var(--text-ink);
+  --text-secondary: var(--text-muted);
+  --accent-primary: var(--accent);
+  --border-hairline: 1px solid var(--border-subtle);
+  --status-ok-text: var(--status-ok-fg);
+  --status-warn-text: var(--status-warn-fg);
+  --status-err-text: var(--status-err-fg);
 
   --radius-outer: 16px;
   --padding-card: 20px;
@@ -169,22 +181,34 @@
   --bg-subtle: #1e293b;
   --bg-elevated: rgba(30, 41, 59, 0.85);
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
+  --text-ink: #f1f5f9;
   --text-muted: #94a3b8;
 
-  --accent-primary: #60a5fa;
+  --accent: #60a5fa;
+  --accent-text: var(--accent);
   --text-on-accent: #0b0f17;
-  --accent-subtle: rgba(59, 130, 246, 0.15);
+  --accent-soft: rgba(59, 130, 246, 0.15);
+  --accent-subtle: var(--accent-soft);
   --status-ok-bg: rgba(16, 185, 129, 0.14);
-  --status-ok-text: #6ee7b7;
+  --status-ok-fg: #6ee7b7;
   --status-warn-bg: rgba(245, 158, 11, 0.15);
-  --status-warn-text: #fcd34d;
+  --status-warn-fg: #fcd34d;
+  --status-warn-border: rgba(245, 158, 11, 0.40);
   --status-err-bg: rgba(239, 68, 68, 0.15);
-  --status-err-text: #fca5a5;
+  --status-err-fg: #fca5a5;
 
-  --border-hairline: 1px solid rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.16);
   --shadow-soft: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+
+  /* 兼容旧变量别名 */
+  --text-primary: var(--text-ink);
+  --text-secondary: #cbd5e1;
+  --accent-primary: var(--accent);
+  --border-hairline: 1px solid var(--border-subtle);
+  --status-ok-text: var(--status-ok-fg);
+  --status-warn-text: var(--status-warn-fg);
+  --status-err-text: var(--status-err-fg);
 
   --radius-outer: 12px;
   --padding-card: 10px;
